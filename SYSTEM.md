@@ -19,3 +19,13 @@ python3 urllib_inspector.py "https://www.google.com" > /dev/shm/out
 unshare --net --user --map-root-user python3 urllib_inspector.py "https://www.google.com" > /dev/shm/out
 # Expected: [!] Network or URL Error: [Errno 101] Network is unreachable
 ```
+
+## 2. CPU only
+
+Add to `/etc/environment`:
+
+```bash
+# Disable Vulkan renderer for GTK 4 to avoid software rendering overhead (tested on GNOME)
+# Without it, the UI may stutter and segfault eventually
+GSK_RENDERER=gl
+```
