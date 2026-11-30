@@ -29,3 +29,10 @@ Add to `/etc/environment`:
 # Without it, the UI may stutter and segfault eventually
 GSK_RENDERER=gl
 ```
+
+## 3. Counting LOC
+
+```bash
+git clone --depth 1 <clone url>
+find <cloned folder> -type f -name '*.lua' -print0 | xargs -0 wc -l
+```
