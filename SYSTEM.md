@@ -71,11 +71,16 @@ pw-top
 ```
 
 ```bash
+
+# Get global PipeWire quantum to restore later
+OLD_QUANTUM=$(pw-metadata -n settings 0 clock.force-quantum | grep -oP "value:'\K[^']+")
+echo "OLD_QUANTUM=${OLD_QUANTUM}"
+
 # Lock global PipeWire quantum to 2048 frames to prevent xrun audio dropouts under software rendering
 pw-metadata -n settings 0 clock.force-quantum 2048
 
-# Reset quantum back to dynamic default (0) when finished
-pw-metadata -n settings 0 clock.force-quantum 0
+# Reset quantum back to original value when finished
+pw-metadata -n settings 0 clock.force-quantum "${OLD_QUANTUM:-0}"
 ```
 
 ### PipeWire JACK Graph Verification & Manual Linking
@@ -117,8 +122,6 @@ unshare --net --user --map-current-user pw-jack ardour9
   - In the Mixer (`Alt+M`), enable the **In** (Input Monitoring) button so it glows orange/yellow, and route MIDI input to **Ardour > Virtual Keyboard** (`Alt+P`).
 - **ACE DTMF Phone (Built-in Lua Generator):**
   - Built-in Ardour utility plugin (`ACE DTMF Phone (by Ardour Team) [Lua]`) for generating dual-tone multi-frequency audio tones directly inside Ardour without external dependencies.
-- **Plugin UI "MIDI Keyboard (audition only)":**
-  - Sends live MIDI notes straight into that plugin window for previewing sound without recording to the timeline or requiring record-arming (ignored by non-MIDI frequency/gain utilities).
 
 #### Adding Effects (`lsp-plugins-lv2` & Built-in ACE)
 
@@ -131,4 +134,4 @@ In the Mixer (`Alt+M`), right-click the empty processor slot **below** the instr
 
 - **`SProv @ 0x... write failed, dropped event, time 0/0`:** Caused by Ardour's built-in Lua `SinGen` generator failing state-provider synchronization over IPC. Remove any track containing `SinGen` and use Yoshimi LV2 or ACE DTMF Phone instead.
 - **No Sound Despite Moving Meters:** Check that the track's **In** monitoring button is active, the track outputs route to **Master**, and `pw-link -l` shows `ardour:Master/audio_out 1` and `2` connected to your `playback_FL`/`playback_FR` sink.
-- **Licensing Note:** Ardour 9, built-in ACE Lua utilities (`ACE DTMF Phone`), `lsp-plugins-lv2`, and `yoshimi` are licensed under the **GNU General Public License (GPL)** (GPLv2+/GPLv3+), permitting unrestricted use of both the software and all generated audio output.
+- **Licensing Note:** Ardour 9, built-in ACE Lua utilities (`ACE DTMF Phone`), `lsp-plugins-lv2`, and `yoshimi` are licensed under **GPL / LGPL like licenses**.
