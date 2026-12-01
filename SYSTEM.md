@@ -43,3 +43,10 @@ find <cloned folder> -type f -name '*.lua' -print0 | xargs -0 wc -l
 # Requires libnotify, may require sound-theme-freedesktop and libcanberra-gtk3
 notify-send -h string:sound-name:bell "Front Desk Bell" "New chat message"
 ```
+
+## 5. Firefox
+
+### Workaround: File Picker Fails Without Nautilus (`xdg-desktop-portal-gnome`)
+
+In `about:config`, set:
+- `widget.use-xdg-desktop-portal.file-picker` = `0` (uses Firefox's native GTK file dialog instead of delegating to `org.gnome.Nautilus`)
