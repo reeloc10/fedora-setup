@@ -10,23 +10,7 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 
 ## Active Checklist
 
-### Core Features
-- [x] **More source control features**
-- [x] **Markdown support refactoring with libtree-sitter-markdown**
-- [x] **Wayland clipboard integration (`wl-clipboard`)** — pipe terminal output via `cat lua_dev.lua | wl-copy` and sync Neovim's `+` register (`"+y`, `"+p`)
-- [ ] **Neovim tutorial**
-- [ ] **Infinite Neovim features**
-- [ ] **Blender tutorials**
-- [ ] **Ardour 9 tutorials**
-- [ ] **Generate own background music**
-- [ ] **Generate own badges**
-- [ ] **Generate own emojis**
-- [ ] **Generate own static PNG model**
-- [ ] **Add daily redeem count to reeloc10bot (requires affiliate status)**
-
-### Stretch Goals
-- [ ] **Zig support in Neovim**
-
+* [TODOs](./TODO.md)
 ---
 
 ## Bootstrap Notes
