@@ -36,3 +36,10 @@ GSK_RENDERER=gl
 git clone --depth 1 <clone url>
 find <cloned folder> -type f -name '*.lua' -print0 | xargs -0 wc -l
 ```
+
+## 4. Desktop Notification with Sound
+
+```bash
+# Requires libnotify, may require sound-theme-freedesktop and libcanberra-gtk3
+notify-send -h string:sound-name:bell "Front Desk Bell" "New chat message"
+```

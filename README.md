@@ -11,9 +11,9 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 ## Active Checklist
 
 ### Core Features
-- [ ] **More source control features**
-- [ ] **Markdown support refactoring with libtree-sitter-markdown**
-- [ ] **Wayland clipboard integration (`wl-clipboard`)** — pipe terminal output via `cat lua_dev.lua | wl-copy` and sync Neovim's `+` register (`"+y`, `"+p`)
+- [x] **More source control features**
+- [x] **Markdown support refactoring with libtree-sitter-markdown**
+- [x] **Wayland clipboard integration (`wl-clipboard`)** — pipe terminal output via `cat lua_dev.lua | wl-copy` and sync Neovim's `+` register (`"+y`, `"+p`)
 - [ ] **Neovim tutorial**
 - [ ] **Infinite Neovim features**
 - [ ] **Blender tutorials**
