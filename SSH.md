@@ -21,7 +21,7 @@ Verify the host key fingerprint against the official documentation:
 
 ```bash
 ls -alh ~/.ssh/known_hosts
-nvim ~/.ssh/known_hosts
+nvim -n -u NONE -i NONE --noplugin ~/.ssh/known_hosts
 :%s/github.com/[ssh.github.com]:443/gc
 ls -alh ~/.ssh/known_hosts
 ```
