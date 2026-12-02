@@ -1,8 +1,40 @@
 # Twitch Streaming Setup
 
-## Official Documentation & Ingest Servers
+## Twitch Website Integration
+
+### Official Documentation & Ingest Servers
 
 - [Official Ingest Recommendation Page](https://help.twitch.tv/s/twitch-ingest-recommendation)
+
+### Stream Info Profiles
+
+> [!NOTE]
+> AFAIK, the Twitch website supports up to 5 stream manager layouts (upper left corner on the Stream Manager page).
+> However, the layout configuration excludes stream information.
+
+#### Neovim IDE integration
+- Title: Neovim-based IDE live (vibe) coding over Fedora 45
+- Going live message: reeloc10 SW tinkering
+- Category: Software and Game Development
+- Tags: English Linux Fedora Fedora45 nvim
+
+#### TTS
+- Title: Casual Fedora 45 out-of-the-box TTS demo
+- Going live message: reeloc10 TTS tinkering
+- Category: Science & Technology
+- Tags: English Linux Fedora Fedora45 audio tts
+
+#### Ardour 9 sound rendering
+- Title: Casual Fedora 45 audio session
+- Going live message: reeloc10 tinkering
+- Category: Music
+- Tags: English Linux Fedora Fedora45 audio Ardour
+
+#### Blender 2D + 3D rendering
+- Title: Fedora 45 2D + 3D session
+- Going live message: reeloc10 tinkering
+- Category: Art
+- Tags: English Linux Fedora Fedora45 blender blender3d
 
 ## Video Constraints
 
