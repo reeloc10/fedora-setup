@@ -24,12 +24,23 @@ unshare --net --user --map-root-user python3 urllib_inspector.py "https://www.go
 
 ## 2. CPU only
 
+### GTK 4 Workaround
+
 Add to `/etc/environment`:
 
 ```bash
 # Disable Vulkan renderer for GTK 4 to avoid software rendering overhead (tested on GNOME)
 # Without it, the UI may stutter and segfault eventually
 GSK_RENDERER=gl
+```
+
+### Limit heavy invocations
+
+Use `systemd-run` with user permissions to govern system usage and avoid starvation:
+
+```bash
+systemd-run --user --scope -p CPUQuota=50% -p MemoryMax=2.0G nice -n 19 <command> [args]
+# Expected: Running as unit: run-...scope; invocation ID: <ID>
 ```
 
 ## 3. Counting LOC
