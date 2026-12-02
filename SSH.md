@@ -20,10 +20,10 @@ Verify the host key fingerprint against the official documentation:
 - Add a 2nd copy to be replacing github.com with [ssh.github.com]:443
 
 ```bash
-ls -alh ~/.ssh/known_hosts
+ls -alh ~/.ssh
 nvim -n -u NONE -i NONE --noplugin ~/.ssh/known_hosts
 :%s/github.com/[ssh.github.com]:443/gc
-ls -alh ~/.ssh/known_hosts
+ls -alh ~/.ssh
 ```
 
 ## 3. Verify & Switch Remote URLs
@@ -35,8 +35,20 @@ ssh -T -p 443 git@ssh.github.com
 # Expected: Hi reeloc10! You've successfully authenticated, but GitHub does not provide shell access.
 ```
 
+Query current configuration:
+
+```bash
+git remote show origin
+```
+
 Switch existing HTTPS clones to SSH:
 
 ```bash
 git remote set-url origin ssh://git@ssh.github.com:443/reeloc10/fedora-setup
+```
+
+Review new configuration:
+
+```bash
+git remote show origin
 ```
