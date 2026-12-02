@@ -1,10 +1,11 @@
 # Fedora (45) - Tasks & TODO
 
 ## Core Features
+- [ ] **espeak-ng demo**
+- [ ] **Ardour 9 tutorials**
 - [ ] **Neovim tutorial**
 - [ ] **Infinite Neovim features**
 - [ ] **Blender tutorials**
-- [ ] **Ardour 9 tutorials**
 - [ ] **Generate own background music**
 - [ ] **Generate own badges**
 - [ ] **Generate own emojis**
