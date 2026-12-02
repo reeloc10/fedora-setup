@@ -62,6 +62,21 @@ In `about:config`, set:
 - `ardour9-9.10.0-1.fc45.x86_64`
 - `lsp-plugins-lv2-1.2.37-2.fc45.x86_64`
 - `pipewire-jack-audio-connection-kit-1.6.12-1.fc45.x86_64`
+- `pipewire-utils-1.6.12-1.fc45.x86_64` (provides `pw-play`, `pw-top`, `pw-link`, `pw-metadata`)
+
+### Standalone WAV Playback (`pw-play` vs `aplay`)
+
+Prefer `pw-play` (`pipewire-utils`) over `aplay` (`alsa-utils`) for playing exported `.wav` files:
+
+| Utility | Package | Audio Path | Behavior |
+| :--- | :--- | :--- | :--- |
+| `pw-play` | `pipewire-utils` | Native PipeWire client | Direct stream; mixes without locking output |
+| `aplay` | `alsa-utils` | `pipewire-alsa` plugin (default) | Extra ALSA translation hop; locks only with `-D hw:...` |
+
+```bash
+# Direct native PipeWire stream
+pw-play <file.wav>
+```
 
 ### PipeWire Monitoring & Quantum Configuration (CPU-Only / VM)
 
@@ -71,7 +86,6 @@ pw-top
 ```
 
 ```bash
-
 # Get global PipeWire quantum to restore later
 OLD_QUANTUM=$(pw-metadata -n settings 0 clock.force-quantum | grep -oP "value:'\K[^']+")
 echo "OLD_QUANTUM=${OLD_QUANTUM}"
@@ -114,6 +128,15 @@ unshare --net --user --map-current-user pw-jack ardour9
 # You may pass '--bypass-plugins' for initial session recovery, but omit it for normal audio/MIDI routing.
 # Confirm startup logs show JACK backend initialization rather than an ALSA fallback.
 ```
+
+#### Importing Audio Files (`.wav`)
+
+- To load an existing `.wav` file onto the timeline (rather than opening a `.ardour` XML session), use **Session > Import...**.
+
+> [!CAUTION]
+> Pressing the `S` key on the keyboard splits regions rather than soloing.
+
+- If multiple tracks overlap from `00:00:00:00`, click the **S** (Solo) button on the imported track header (or **M** to Mute other tracks) to audition it cleanly.
 
 #### Verified Instruments & Generators
 
