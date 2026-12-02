@@ -54,7 +54,7 @@ In `about:config`, set:
 
 - `widget.use-xdg-desktop-portal.file-picker` = `0` (uses Firefox's native GTK file dialog instead of delegating to `org.gnome.Nautilus`)
 
-## 6. Sound
+## 6. Sound rendering
 
 ### Requirements
 
