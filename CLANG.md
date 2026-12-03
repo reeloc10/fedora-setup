@@ -47,6 +47,7 @@ Compilation command:
 # llama.cpp Review
 
 ```bash
+# llama-cpp-b9840-2.fc45.x86_64.rpm
 env LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/llama-cli --version
 ```
 
@@ -79,7 +80,43 @@ echo 'void _stub_hip_4_2(void){} void _stub_hip_4_3(void){} void _stub_hip_4_5(v
 
 ```
 
-# Building from source
+# llama.cpp + clang - Building from source
+
+## Requirements
+
+
+### clang dependencies:
+
+```bash
+
+binutils-2.47-1.fc45.x86_64.rpm
+clang-23.1.6-1.fc45.x86_64.rpm
+clang-libs-23.1.6-1.fc45.x86_64.rpm
+gcc-16.2.1-3.fc45.x86_64.rpm
+glibc-2.44-2.fc45.x86_64.rpm
+glibc-devel-2.44-2.fc45.x86_64.rpm
+kernel-headers-7.3.3-300.fc45.x86_64.rpm
+libgcc-16.2.1-3.fc45.x86_64.rpm
+libstdc++-16.2.1-3.fc45.x86_64.rpm
+libstdc++-devel-16.2.1-3.fc45.x86_64.rpm
+libxcrypt-4.5.2-4.fc45.x86_64.rpm
+libxcrypt-devel-4.5.2-4.fc45.x86_64.rpm
+```
+
+### Build Environment: cmake + Ninja
+
+```bash
+cmake-4.3.0-7.fc45.x86_64.rpm
+cmake-data-4.3.0-7.fc45.noarch.rpm
+ninja-build-1.13.2-6.fc45.x86_64.rpm
+rhash-1.4.5-5.fc45.x86_64.rpm
+```
+
+### llama source rpm
+
+```bash
+llama-cpp-b9840-2.fc45.src.rpm
+```
 
 ## cmake
 
