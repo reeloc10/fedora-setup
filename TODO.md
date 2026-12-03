@@ -2,6 +2,7 @@
 
 ## Core Features
 - [ ] **espeak-ng demo**
+- [ ] **Native OpenAI-compatible API demo, utilizing llama.cpp framework and Granite models**
 - [ ] **Ardour 9 tutorials**
 - [ ] **Neovim tutorial**
 - [ ] **Infinite Neovim features**
