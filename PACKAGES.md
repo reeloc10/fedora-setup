@@ -1,4 +1,4 @@
-# Package Inspection & Ephemeral Sysroots
+# Package Query & Ephemeral Sysroots
 
 Workflows for auditing RPM dependencies, inspecting ELF dynamic symbols, and testing compilation/runtime dependencies in user space without mutating the base Fedora 45 installation.
 
@@ -25,13 +25,17 @@ dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fe
 
 ## 2. Ephemeral Package Extraction (`dnf download` + `rpm2cpio`)
 
-Fetch raw `.rpm` archives and unpack them into an isolated directory in `/dev/shm` to test headers, toolchains, or runtime binaries without touching `/usr` or the RPM database:
+Fetch raw `.rpm` archives, verify their OpenPGP signatures, and unpack them into an isolated directory in `/dev/shm` to test headers, toolchains, or runtime binaries without touching `/usr` or the RPM database:
 
 ```bash
 # Download raw RPMs without root or system installation
 dnf download <package1> <package2>
 
-# Unpack an RPM into a local staging root (GNU cpio -D sets destination directory)
+# Verify OpenPGP signatures and payload digests before extraction
+rpm --checksig *.rpm
+# Expected: <package>.fc45.x86_64.rpm: digests signatures OK
+
+# Unpack an RPM into a local staging root
 mkdir -p /dev/shm/sysroot
 rpm2cpio <package1>*.rpm | cpio -idmv /dev/shm/sysroot
 ```
