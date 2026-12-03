@@ -28,3 +28,9 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 ## System Notes
 
 * [System Setup](./SYSTEM.md)
+
+---
+
+## Packaging
+
+* [RPM Packages & Ephemeral Sysroots](./PACKAGES.md)
