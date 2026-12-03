@@ -15,12 +15,21 @@ dnf repoquery --installed --whatrequires <package>
 
 # Query HTTPS-only repository metalink configuration
 dnf --dump-repo-config="fedora updates" | grep metalink
+```
+
+> [!WARNING]
+> Verify you are using the same defined urls with `&protocol=https` addition. Failing to do so may point your query to undefined urls.
+
+> [!NOTE]
+> `update` url has 'f' before `$releasever`
+> $releasever is not resolved in the output ; dnf will resolve it later.
+
+```bash
+# HTTPS-only repository verification
+dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' --dump-repo-config="fedora updates" | grep metalink
 
 # Command line override: adding protocol=https
-dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' ...
-
-# HTTPS-only repository verification
-dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --dump-repo-config="fedora updates" | grep metalink
+dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' ...
 ```
 
 ## 2. Ephemeral Package Extraction (`dnf download` + `rpm2cpio`)
