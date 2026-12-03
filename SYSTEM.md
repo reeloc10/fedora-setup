@@ -7,10 +7,12 @@ Useful commands on a fresh Fedora 45 environment.
 Run any command inside an empty network namespace without root privileges:
 
 ```bash
-unshare --net --user --map-root-user <command>
+unshare --net --user --map-current-user <command>
 ```
 
-> **Note on UID Mapping:** Use `--map-root-user` when a command expects UID `0` inside the namespace, and `--map-current-user` when desktop daemons (such as PipeWire/JACK sockets in `/run/user/$UID`) require matching host user permissions.
+> [!NOTE]
+> **UID Mapping:** Use `--map-root-user` when a command expects UID `0` inside the namespace, and `--map-current-user` when desktop daemons (such as PipeWire/JACK sockets in `/run/user/$UID`) require matching host user permissions.
+> Prefer `--map-current-user` for a more secure operation.
 
 ### Verification
 
@@ -18,7 +20,7 @@ unshare --net --user --map-root-user <command>
 python3 urllib_inspector.py "https://www.google.com" > /dev/shm/out
 # Expected: [*] Request successful! (200 OK)
 
-unshare --net --user --map-root-user python3 urllib_inspector.py "https://www.google.com" > /dev/shm/out
+unshare --net --user --map-current-user python3 urllib_inspector.py "https://www.google.com" > /dev/shm/out
 # Expected: [!] Network or URL Error: [Errno 101] Network is unreachable
 ```
 
