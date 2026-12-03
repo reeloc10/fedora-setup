@@ -24,6 +24,50 @@ unshare --net --user --map-current-user python3 urllib_inspector.py "https://www
 # Expected: [!] Network or URL Error: [Errno 101] Network is unreachable
 ```
 
+### Disabling Default Browser & URL Handlers (`null-browser`)
+
+On a minimal Fedora desktop, prevent applications from launching Firefox or prompting to set a default URI handler by binding web schemes to a no-op desktop entry via `gio mime`:
+
+1. Add to `~/.local/share/applications/null-browser.desktop`:
+   ```ini
+   [Desktop Entry]
+   Type=Application
+   Name=Null Browser
+   Exec=/bin/true %u
+   NoDisplay=true
+   MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;
+   ```
+
+1. Backup your `~/.config/mimeapps.list` file.
+
+   ```bash
+   cp -i -v ~/.config/mimeapps.list mimeapps.list.bk
+   ```
+
+1. Set `null-browser.desktop` as the default handler using `gio mime` (automatically writes to `~/.config/mimeapps.list`):
+   ```bash
+   gio mime x-scheme-handler/http null-browser.desktop
+   gio mime x-scheme-handler/https null-browser.desktop
+   gio mime text/html null-browser.desktop
+   ```
+
+1. Verify the active handler and generated `~/.config/mimeapps.list`:
+
+   - From `gnome-control-center`:
+   ```bash
+   env G_MESSAGES_DEBUG=all gnome-control-center applications
+   ```
+
+   Open Apps -> Default Apps and review Default web application, should be null.
+
+   - Using `gio` CLI:
+   ```bash
+   gio mime x-scheme-handler/http
+   # Expected: Default application for “x-scheme-handler/http”: null-browser.desktop
+   ```
+
+1. Restore entries in `~/.config/mimeapps.list` using `mimeapps.list.bk`, you may erase it later.
+
 ## 2. CPU only
 
 ### GTK 4 Workaround
