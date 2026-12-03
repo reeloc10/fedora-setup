@@ -169,3 +169,63 @@ In the Mixer (`Alt+M`), right-click the empty processor slot **below** the instr
 - **`SProv @ 0x... write failed, dropped event, time 0/0`:** Caused by Ardour's built-in Lua `SinGen` generator failing state-provider synchronization over IPC. Remove any track containing `SinGen` and use Yoshimi LV2 or ACE DTMF Phone instead.
 - **No Sound Despite Moving Meters:** Check that the track's **In** monitoring button is active, the track outputs route to **Master**, and `pw-link -l` shows `ardour:Master/audio_out 1` and `2` connected to your `playback_FL`/`playback_FR` sink.
 - **Licensing Note:** Ardour 9, built-in ACE Lua utilities (`ACE DTMF Phone`), `lsp-plugins-lv2`, and `yoshimi` are licensed under **GPL / LGPL like licenses**.
+
+## 7. TTS Rendering
+
+### Standalone
+
+Package: `espeak-ng-1.52.0-4.fc45.x86_64`
+
+To list all available languages and dialects (all default to `--/M` male formants):
+
+```bash
+unshare --net --user --map-current-user espeak-ng --voices=en
+```
+
+To list and apply vocal tract variants (e.g., `+f1`–`+f5`, `+Alicia`):
+
+```bash
+unshare --net --user --map-current-user espeak-ng --voices=variant
+V=f1 && unshare --net --user --map-current-user espeak-ng -v en-us+$V "Systems testing - TTS." --stdout | pw-cat --playback -
+V=Alicia && unshare --net --user --map-current-user espeak-ng -v en-us+$V "Testing direct ALSA routing." --stdout | aplay -f S16_LE -r 22050
+```
+
+### Connecting to OBS
+
+- In OBS Studio, add **Application Audio Capture (PipeWire)** and select `espeak-tts`.
+- Trigger speech from the CLI with a persistent node/application name:
+
+```bash
+unshare --net --user --map-current-user espeak-ng -v en-us+f3 "Build complete." --stdout | pw-cat --playback --media-name="espeak-tts" --properties='application.name="espeak-tts"' -
+```
+
+### Connecting to Ardour
+
+#### Persistent Virtual Sink
+
+1. Create a persistent null sink:
+
+```bash
+pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=espeak-bus media.class=Audio/Sink object.linger=true audio.position=[FL FR] }'
+```
+
+2. Patch `espeak-bus:monitor_FL` and `espeak-bus:monitor_FR` into an Ardour Audio Track:
+   - **Ardour UI:** Open **Window -> Audio Connections** (or click the track's **Input** button in the Mixer) and connect `espeak-bus` monitor ports to the track inputs.
+   - **CLI:** For `pw-link` CLI example, see [PipeWire JACK Graph Verification & Manual Linking](#pipewire-jack-graph-verification--manual-linking)
+
+3. Enable Input Monitoring (**In**) on the target Ardour track, then send speech to the bus:
+
+```bash
+unshare --net --user --map-current-user espeak-ng -v en-us+f3 "Routing through Ardour filters." --stdout | pw-cat --playback --target="espeak-bus" -
+```
+
+#### Direct CLI Linking (`pw-link`)
+
+If an Ardour track (e.g., `TTS_In`) is already open, inspect its PipeWire port names with `pw-link -i` and target Ardour directly without a null sink:
+
+```bash
+unshare --net --user --map-current-user espeak-ng -v en-us+f3 "Direct target test." --stdout | pw-cat --playback --target="Ardour" -
+```
+
+> [!TIP]
+> Using the persistent virtual sink above is cleaner for live streaming because Ardour keeps its input ports stably connected to the sink's monitor ports regardless of how quickly `espeak-ng` starts and stops.
