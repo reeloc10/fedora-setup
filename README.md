@@ -34,3 +34,9 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 ## Packaging
 
 * [RPM Packages & Ephemeral Sysroots](./PACKAGES.md)
+
+---
+
+## Clang
+
+* [Isolated Clang](./CLANG.md)
