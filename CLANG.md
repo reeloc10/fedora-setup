@@ -43,3 +43,220 @@ Compilation command:
 ```bash
 /dev/shm/sysroot/usr/bin/clang --sysroot=/dev/shm/sysroot -B/dev/shm/sysroot/usr/bin /dev/shm/main.c -o /dev/shm/test_bin
 ```
+
+# llama.cpp Review
+
+```bash
+env LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/llama-cli --version
+```
+
+- readelf Example
+
+```bash
+env LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/readelf -d ./usr/bin/llama-cli ./usr/lib64/libggml*.so* ./usr/lib64/libllama*.so* | grep NEEDED | grep hip
+env LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/readelf -sW --dyn-syms ./usr/lib64/libggml-hip.so.0 | awk '/UND/ && /hip/ {print $8}' | sort -u
+
+hipblasCreate
+hipblasDestroy
+hipblasGemmBatchedEx
+hipblasGemmEx
+hipblasGemmStridedBatchedEx
+hipblasSetStream
+hipblasSgemm
+hipblasSgemmBatched
+hipblasSgemmStridedBatched
+...
+
+```
+
+- Prepare stub with empty functions (did not work):
+
+
+```bash
+cat << 'EOF' > /dev/shm/hip.map\nhip_4.2 { global: _stub_hip_4_2; };\nhip_4.3 { global: _stub_hip_4_3; } hip_4.2;\nhip_4.5 { global: _stub_hip_4_5; } hip_4.3;\nhip_6.0 { global: _stub_hip_6_0; } hip_4.5;\nEOF
+
+echo 'void _stub_hip_4_2(void){} void _stub_hip_4_3(void){} void _stub_hip_4_5(void){} void _stub_hip_6_0(void){}' | \\n  env LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/clang --sysroot=/dev/shm/sysroot -B./usr/bin \\n    -shared -fPIC -x c - \\n    -Wl,-soname,libamdhip64.so.7 \\n    -Wl,--version-script=/dev/shm/hip.map \\n    -o ./usr/lib64/libamdhip64.so.7\n
+
+```
+
+# Building from source
+
+## cmake
+
+Requirements:
+
+1. rhash
+1. ninja-build
+1. cmake
+1. cmake-data
+
+Required WA for C++:
+
+```bash
+/dev/shm/sysroot/usr/lib64% ln -s libstdc++.so.6.0.36 libstdc++.so
+```
+
+- Without these flags seems to try and build UI using npm
+
+```bash
+
+unshare --net --user --map-current-user /dev/shm/sysroot/usr/bin/cmake ../llama.cpp-b9840 -G Ninja -DCMAKE_C_COMPILER=/dev/shm/sysroot/usr/bin/clang -DCMAKE_CXX_COMPILER=/dev/shm/sysroot/usr/bin/clang++ -DCMAKE_SYSROOT=/dev/shm/sysroot -DCMAKE_BUILD_TYPE=Release -DGGML_HIP=OFF -DGGML_VULKAN=OFF -DCMAKE_C_FLAGS="-O3 -march=native -fstack-protector-strong -fstack-clash-protection -fcf-protection -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS" -DCMAKE_CXX_FLAGS="-O3 -march=native -fstack-protector-strong -fstack-clash-protection -fcf-protection -D_FORTIFY_SOURCE=3 -D_GLIBCXX_ASSERTIONS" -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro -Wl,-z,now" -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,relro -Wl,-z,now" -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_BUILD_EXAMPLES=ON
+
+unshare --net --user --map-current-user /dev/shm/sysroot/usr/bin/cmake --build . --parallel $(nproc)
+```
+
+> [!NOTE]
+> SERVER is required
+> UI is not
+
+> [!WARNING]
+> llama.cpp probably tries to get pre-built UI from the network.
+> Build on isolated no network process or risk using pre-built code.
+> Code probably includes: cpp-httplib
+> It is preffered to limit network connection to Professional browser (Firefox) or restrictive page reciever (urllib-inspector)
+
+- Extract a specific file from the source file:
+
+```bash
+tar --verbose -xf done_src/llama.cpp-b9840.tar.gz  "llama.cpp-b9840/app/llama.cpp"
+```
+
+- Compilation ending:
+
+```
+[531/531] Linking CXX executable bin/llama
+Completed.
+```
+
+## Troubleshooting
+
+> [!CAUTION]
+> Troubleshooting: if llama.cpp binary is also installed on the sysroot (not recommended)
+> And you cant start a fresh environment
+> These files may interfere with the locally build cause unresolved symbols:
+
+```
+/dev/shm/sysroot/usr/lib64/libamdhip64.so.7
+/dev/shm/sysroot/usr/lib64/libhipblas.so.3
+/dev/shm/sysroot/usr/lib64/libggml-hip.so.0.15.3
+/dev/shm/sysroot/usr/lib64/libggml-hip.so.0
+```
+
+
+> [!NOTE]
+> bwrap offers both network isolation and file access isolation
+> Reducing the attack surface
+
+
+```bash
+/dev/shm/packages/src/build% bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /dev/shm/sysroot /sysroot \
+  --bind /dev/shm/packages/src/build /build \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
+  /build/bin/llama --help
+Usage: /build/bin/llama <command> [options]
+
+Available commands:
+  serve           HTTP API server
+  cli             Command-line interactive interface
+  download        Download a model
+  version         Show version
+  licenses        Show third-party licenses
+  help            Show available commands
+
+Run '/build/bin/llama help all' to show additional commands.
+Run '/build/bin/llama <command> --help' for command-specific usage.
+```
+
+## Downloading Granite model , granite-4.2-3b-Q4_K_M.gguf (~ 2GB)
+
+
+```bash
+/dev/shm/models_dl% env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "https://us.aws.cdn.hf.co/xet-bridge-us/6a7c9835272e740d259a45b0/e05369c3babbfda67c9e8c3871c86b9308a88fa4be4b11448354b744c34c8aee?user_id=public&xip=mQOrO3XgTwI&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27granite-4.2-3b-Q4_K_M.gguf%3B+filename%3D%22granite-4.2-3b-Q4_K_M.gguf%22%3B&Expires=1796335925&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNmE3Yzk4MzUyNzJlNzQwZDI1OWE0NWIwL2UwNTM2OWMzYmFiYmZkYTY3YzllOGMzODcxYzg2YjkzMDhhODhmYTRiZTRiMTE0NDgzNTRiNzQ0YzM0YzhhZWVcXD91c2VyX2lkPXB1YmxpYyZ4aXA9bVFPck8zWGdUd0kmWC1YZXQtQ2FzLVVpZD1wdWJsaWMmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN2dyYW5pdGUtNC4yLTNiLVE0X0tfTS5nZ3VmJTNCK2ZpbGVuYW1lJTNEJTIyZ3Jhbml0ZS00LjItM2ItUTRfS19NLmdndWYlMjIlM0IiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjMzNTkyNX19fV19&Signature=MEUCIQDArPCb5n58aa3E8U-J-XUcgOsAqXGmU-rfb7Qu3lRTIgIgbi-DMFrVjXl6oQ2Y%7ElKMr5-3vb4BFoNAEh64BzTHjcw_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256" > ~/Models/granite-4.2-3b-Q4_K_M.gguf
+[↓] Downloading: 2140.06 MB / 2140.06 MB (100.0%)
+[*] Request successful!
+    Status Code: 200 OK
+
+--- Response Headers ---
+  content-type: application/octet-stream
+  accept-ranges: bytes
+  etag: "e05369c3babbfda67c9e8c3871c86b9308a88fa4be4b11448354b744c34c8aee"
+  content-length: 2244011552
+
+--- Binary Payload (application/octet-stream, 2244011552 bytes) ---
+
+```
+
+- Acquiring model:
+
+```bash
+/dev/shm/models_dl% env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/resolve/main/granite-4.2-3b-Q4_K_M.gguf" > out_temp
+[!] HTTP Status received (Redirect/Error):
+    Status Code: 302 Found
+    Effective URL: https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/resolve/main/granite-4.2-3b-Q4_K_M.gguf
+
+--- Response Headers ---
+
+  Location: https://us.aws.cdn.hf.co/xet-bridge-us/6a7c9835272e740d259a45b0/e05369c3babbfda67c9e8c3871c86b9308a88fa4be4b11448354b744c34c8aee?user_id=public&xip=mQOrO3XgTwI&X-Xet-Cas-Uid=public&response-content-disposition=inline%3B+filename*%3DUTF-8%27%27granite-4.2-3b-Q4_K_M.gguf%3B+filename%3D%22granite-4.2-3b-Q4_K_M.gguf%22%3B&Expires=1796335925&Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly91cy5hd3MuY2RuLmhmLmNvL3hldC1icmlkZ2UtdXMvNmE3Yzk4MzUyNzJlNzQwZDI1OWE0NWIwL2UwNTM2OWMzYmFiYmZkYTY3YzllOGMzODcxYzg2YjkzMDhhODhmYTRiZTRiMTE0NDgzNTRiNzQ0YzM0YzhhZWVcXD91c2VyX2lkPXB1YmxpYyZ4aXA9bVFPck8zWGdUd0kmWC1YZXQtQ2FzLVVpZD1wdWJsaWMmcmVzcG9uc2UtY29udGVudC1kaXNwb3NpdGlvbj1pbmxpbmUlM0IrZmlsZW5hbWUlMkElM0RVVEYtOCUyNyUyN2dyYW5pdGUtNC4yLTNiLVE0X0tfTS5nZ3VmJTNCK2ZpbGVuYW1lJTNEJTIyZ3Jhbml0ZS00LjItM2ItUTRfS19NLmdndWYlMjIlM0IiLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkVwb2NoVGltZSI6MTc5NjMzNTkyNX19fV19&Signature=MEUCIQDArPCb5n58aa3E8U-J-XUcgOsAqXGmU-rfb7Qu3lRTIgIgbi-DMFrVjXl6oQ2Y%7ElKMr5-3vb4BFoNAEh64BzTHjcw_&Key-Pair-Id=01KXEF4KZ1B6FV465MAWR4M21F&Hash-Algorithm=SHA256
+
+  Accept-Ranges: bytes
+  X-Linked-Size: 2244011552
+
+  X-Linked-ETag: "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5"
+    [sha256sum]
+```
+
+
+bwrap Unittests:
+
+
+```bash
+bwrap network isolation unittest (should fail) :
+
+/dev/shm/clones/urllib-inspector (main)%   bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /usr/lib64 /usr/lib64 --ro-bind /usr/bin /usr/bin \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /dev/shm/clones /clones \
+  --clearenv \
+  --setenv PATH /bin:/usr/bin \
+  --setenv PYTHONPATH /clones/urllib-inspector \
+  python3 /clones/urllib-inspector/urllib_inspector.py "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/resolve/main/granite-4.2-3b-Q4_K_M.gguf" > out_temp
+
+# Expected: [!] Network or URL Error: [Errno -3] Temporary failure in name resolution
+```
+
+
+llama.cpp + granite-4.2-3b-Q4_K_M.gguf Working Example:
+
+```bash
+/dev/shm/packages/src/build% bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /dev/shm/sysroot /sysroot \
+  --bind /dev/shm/packages/src/build /build \
+  --ro-bind /home/twitch1/Models /models \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
+  /build/bin/llama cli \
+    -m /models/granite-4.2-3b-Q4_K_M.gguf \
+    -t 4 \
+    -c 2048 \
+    -n 512 \
+    --temp 1.0 \
+    --top-p 0.95 \
+    -p "Explain how Linux mount namespaces isolate a filesystem in three concise bullet points."
+```
