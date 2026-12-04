@@ -402,6 +402,8 @@ env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3 /dev/shm/clones/urllib-
 
 Test:
 
+-- TODO: increase n to increase answer length (stops mid-generation)
+
 ```bash
 bwrap \
   --unshare-all \
