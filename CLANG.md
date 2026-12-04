@@ -354,3 +354,80 @@ bwrap \
     --top-p 0.95 \
     -p "1+1=?"
 ```
+
+
+Recommmended:
+
+
+```bash
+--cache-type-k q8_0 protects the model's "compass" (attention routing).
+--cache-type-v q4_0 compresses the model's "cargo" (the actual content vectors) where 4-bit loss hurts reasoning the least.
+```
+
+## Next model: Q3_K_M
+
+```doc
+Pick Q3_K_M first: ~4.1 GB is still ~1.25 GB lighter than your current Q4_K_M (~5.35 GB), which already puts you well clear of the swap wall when paired with -c 2048 and --cache-type-k q8_0 --cache-type-v q4_0.
+
+Only fall back to Q3_K_S if: After loading Q3_K_M with --mlock, you still hit out-of-memory errors because background host/VM processes leave less than ~4.8 GB of free physical RAM.
+```
+
+```bash
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF/resolve/main/granite-4.2-8b-Q4_K_M.gguf" > out_temp_8b
+
+
+  X-Linked-Size: 5347917952
+# sha256sum
+  X-Linked-ETag: "16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311"
+
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "<Location url>" > ~/Models/granite-4.2-8b-Q4_K_M.gguf
+
+```
+
+- Download link:
+
+```bash
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3 /dev/shm/clones/urllib-inspector/urllib_inspector.py "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF/resolve/main/granite-4.2-8b-Q3_K_M.gguf" > out_temp_8b_q3
+    Status Code: 302 Found
+
+  X-Linked-Size: 4347052160
+  X-Linked-ETag: "921fd8b015a34420607300831cf70ed306581b9bf33742ae804e42b894a2ca9a"
+```
+
+Test:
+
+```bash
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /scratch \
+  --ro-bind /dev/shm/sysroot /sysroot \
+  --ro-bind /dev/shm/packages/src/build /build \
+  --ro-bind /home/twitch1/Models /models \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
+  --setenv HOME /scratch \
+  /build/bin/llama-cli \
+    -m /models/granite-4.2-8b-Q3_K_M.gguf \
+    --jinja \
+    -t 2 \
+    -c 2500 \
+    --mlock \
+    --cache-type-k q8_0 \
+    --cache-type-v q4_0 \
+    -n 1024 \
+    --temp 1.0 \
+    --parallel 1 \
+    --multiline-input \
+    --top-p 0.95
+```
+
+- `--tmpfs /scratch` paired with `--setenv HOME /scratch` creates a temporary, isolated in-memory home directory
+
+
+
