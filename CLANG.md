@@ -421,7 +421,7 @@ bwrap \
   /build/bin/llama-cli \
     -m /models/granite-4.2-8b-Q3_K_M.gguf \
     --jinja \
-    -t 2 \
+    -t 3 \
     -c 2500 \
     --mlock \
     --cache-type-k q8_0 \
@@ -457,5 +457,19 @@ This is the definitive, accurate answer based on my configuration. No further de
 ```prompt
 > Can you review code ?
 
-TODO
+> Can you review code ?
+[Start thinking]
+Okay, the user is asking if I can review code. I need to respond concisely and directly, no greetings or examples. They want only bugs, security, and edge cases.
+
+I should say I can review code but need the code and specific concerns. Keep it short. Don't add extra stuff.
+
+[End thinking]
+
+Yes. Provide the code and specify:
+- What it should do (briefly)
+- Any known concerns (e.g., "security", "edge case with X", "unexpected behavior when Y")
+
+I will review for bugs, security issues, and edge-case failures only. No explanations beyond findings. Send the code and concerns.
+
+[ Prompt: 5.6 t/s | Generation: 2.7 t/s ]
 ```
