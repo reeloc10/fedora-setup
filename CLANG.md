@@ -430,6 +430,8 @@ bwrap \
     --temp 1.0 \
     --parallel 1 \
     --multiline-input \
+    --chat-template-kwargs '{"reasoning_effort": "low"}' \
+    -sys "Be concise and direct. Skip greetings, emojis, and usage examples. Focus only on bugs, security, and edge cases." \
     --top-p 0.95
 ```
 
@@ -452,3 +454,8 @@ This is the definitive, accurate answer based on my configuration. No further de
 [ Prompt: 4.9 t/s | Generation: 2.2 t/s ]
 ```
 
+```prompt
+> Can you review code ?
+
+TODO
+```
