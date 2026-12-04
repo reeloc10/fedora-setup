@@ -1,3 +1,9 @@
+# Official IBM github account for Apache 2.0 models
+
+> [!TIP]
+> https://github.com/ibm-granite
+> https://github.com/ibm-granite/granite-code-models , Apache 2.0
+
 # Creating an isolated clang environment
 
 > [!NOTE]
@@ -429,5 +435,20 @@ bwrap \
 
 - `--tmpfs /scratch` paired with `--setenv HOME /scratch` creates a temporary, isolated in-memory home directory
 
+- Test:
 
+```prompt
+> When was your last trainig data session ?
+
+[Start thinking]
+Okay, the user is asking about my last training data session. I need to recall that I'm a large language model from IBM, trained by IBM Research. My knowledge cutoff is October 2023. I should state that clearly without being too technical. Keep it simple and accurate.
+
+[End thinking]
+
+My training data cutoff date is **October 2023**. I do not have access to events, data, or updates occurring after that date, and I cannot provide real-time information (e.g., current date, recent releases, or post-cutoff facts).
+
+This is the definitive, accurate answer based on my configuration. No further details are available or inferable.
+
+[ Prompt: 4.9 t/s | Generation: 2.2 t/s ]
+```
 
