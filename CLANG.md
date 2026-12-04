@@ -278,15 +278,30 @@ bwrap network isolation unittest (should fail) :
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
-  /build/bin/llama cli \
+  /build/bin/llama-cli \
     -m /models/granite-4.2-3b-Q4_K_M.gguf \
     -t 4 \
     -c 2048 \
     -n 512 \
     --temp 1.0 \
     --top-p 0.95 \
-    -p "Explain how Linux mount namespaces isolate a filesystem in three concise bullet points."
+    -p "1+1=?"
 ```
+
+## Downloading 5GB granite-4.2-8b-Q4_K_M.gguf
+
+```bash
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF/resolve/main/granite-4.2-8b-Q4_K_M.gguf" > out_temp_8b
+
+
+  X-Linked-Size: 5347917952
+# sha256sum
+  X-Linked-ETag: "16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311"
+
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ python3  /dev/shm/clones/urllib-inspector/urllib_inspector.py "<Location url>" > ~/Models/granite-4.2-8b-Q4_K_M.gguf
+
+```
+
 
 - llama.cpp + granite-4.2-8b-Q4_K_M.gguf Working Example:
 
@@ -303,12 +318,39 @@ bwrap network isolation unittest (should fail) :
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
-  /build/bin/llama cli \
+  /build/bin/llama-cli \
     -m /models/granite-4.2-8b-Q4_K_M.gguf \
     -t 3 \
     -c 2048 \
     -n 512 \
     --temp 1.0 \
     --top-p 0.95 \
-    -p "Explain how Linux mount namespaces isolate a filesystem in three concise bullet points."
+    -p "1+1=?"
+
+# => Exhaust memory on my 16 GB system.
+
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /dev/shm/sysroot /sysroot \
+  --ro-bind /dev/shm/packages/src/build /build \
+  --ro-bind /home/twitch1/Models /models \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
+  /build/bin/llama-cli \
+    -m /models/granite-4.2-8b-Q4_K_M.gguf \
+    --jinja \
+    -t 3 \
+    -c 4096 \
+    --cache-type-k q4_0 \
+    --cache-type-v q4_0 \
+    -n 4096 \
+    --temp 1.0 \
+    --top-p 0.95 \
+    -p "1+1=?"
 ```
