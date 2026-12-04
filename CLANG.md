@@ -273,7 +273,7 @@ bwrap network isolation unittest (should fail) :
 ```
 
 
-llama.cpp + granite-4.2-3b-Q4_K_M.gguf Working Example:
+- llama.cpp + granite-4.2-3b-Q4_K_M.gguf Working Example:
 
 ```bash
 /dev/shm/packages/src/build% bwrap \
@@ -291,6 +291,31 @@ llama.cpp + granite-4.2-3b-Q4_K_M.gguf Working Example:
   /build/bin/llama cli \
     -m /models/granite-4.2-3b-Q4_K_M.gguf \
     -t 4 \
+    -c 2048 \
+    -n 512 \
+    --temp 1.0 \
+    --top-p 0.95 \
+    -p "Explain how Linux mount namespaces isolate a filesystem in three concise bullet points."
+```
+
+- llama.cpp + granite-4.2-8b-Q4_K_M.gguf Working Example:
+
+```bash
+/dev/shm/packages/src/build% bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /dev/shm/sysroot /sysroot \
+  --ro-bind /dev/shm/packages/src/build /build \
+  --ro-bind /home/twitch1/Models /models \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /build/bin:/sysroot/usr/lib64 \
+  /build/bin/llama cli \
+    -m /models/granite-4.2-8b-Q4_K_M.gguf \
+    -t 3 \
     -c 2048 \
     -n 512 \
     --temp 1.0 \
