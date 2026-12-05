@@ -40,3 +40,9 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 ## Clang
 
 * [Isolated Clang](./CLANG.md)
+
+---
+
+## Firefox Sandbox
+
+* [Isolated Firefox](./FIREFOX-SANDBOX.md)
