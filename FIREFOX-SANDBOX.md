@@ -81,8 +81,8 @@ bwrap \
   --bind /var/tmp/ff-sandbox /var/tmp/ff-sandbox \
   --setenv MOZ_CRASHREPORTER_DISABLE 1 \
   --setenv MOZ_TELEMETRY_REPORTING 0 \
-  --unshare-ipc \
-  --unshare-pid \
+  --unshare-all \
+  --share-net \
   --new-session \
   --die-with-parent \
   /usr/bin/firefox --no-remote --profile /var/tmp/ff-sandbox/profile
