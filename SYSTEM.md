@@ -111,6 +111,22 @@ In `about:config`, set:
 
 - `widget.use-xdg-desktop-portal.file-picker` = `0` (uses Firefox's native GTK file dialog instead of delegating to `org.gnome.Nautilus`)
 
+### Resource Inspection & Memory Management
+
+> [!TIP]
+> `about:memory` -> `Measure` allows you to review total memory used and comparison of closing / opening tab memory footprint
+
+- **`about:memory` -> `Measure`**: Deduplicated resident memory breakdown and treemap showing true cumulative RSS across all Firefox processes. Closing heavy tabs outright frees dedicated OS content processes (~200–600+ MB per tab).
+- **`about:processes`**: Real-time per-process CPU and RSS monitor (Main Process, Web Content tabs, Extensions, RDD/service workers). Displays no cumulative total row and overcounts shared libraries across processes, so use it to spot active CPU loops or terminate (`X`) individual runaway content processes.
+
+> [!NOTE]
+> Unloading tabs may yield negligible RAM savings
+
+- **`about:unloads`**: Unloads idle tab DOMs while keeping them in the tab bar (clicking the tab reloads it). Yields negligible RAM savings (~100 MB) because shared site-group processes and Main Process allocations remain active; close unused tabs instead when reclaiming memory.
+
+> [!TIP]
+> Minimize / unfocus unused tabs to save CPU ; close unused tabs if you dont need them active to save memory
+
 ## 6. Sound rendering
 
 ### Requirements
