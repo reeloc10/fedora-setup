@@ -100,7 +100,10 @@ The operation will only download packages for the transaction.
 Is this ok [y/N]: n
 ```
 
-- Verifying required packages on a live system:
+- Verifying required packages on a production system:
+
+> [!TIP]
+> No additional privileges required
 
 ```bash
 dnf --setopt=reposdir=/var/tmp/isolation/sysroot2/usr/share/dnf5/repos.d --setopt install_weak_deps=0 --refresh --releasever=rawhide --enablerepo=rawhide repoquery --requires llama-cpp | grep vulkan
