@@ -376,16 +376,41 @@ bwrap \
 - Test:
 
 ```prompt
+
+> /clear
+
+Chat history cleared.
+
 > When was your last trainig data session ?
+[Start thinking]
+Okay, the user is asking, "When was your last training data session?" I need to answer concisely without extra details.
 
-TODO
+I should state that I don't have access to specific dates of training sessions. Keep it brief.
 
+[End thinking]
+
+I don't have access to the exact date or time of my last training data session. My training data cutoff is [current date/time], but I don't track individual session timestamps. If you have a specific concern about data freshness, edge cases, or security, please provide details for a precise response.
+
+[ Prompt: 18.0 t/s | Generation: 5.2 t/s ]
+
+>
 ```
 
 ```prompt
+> /clear
+
+Chat history cleared.
+
 > Can you review code ?
 
-TODO
+[Start thinking]
+We need to respond: The user asks "Can you review code ?" We should ask for the code to review, perhaps ask to provide the code snippet. Keep concise. No extra fluff.
 
-[ Prompt: 5.6 t/s | Generation: 2.7 t/s ]
+[End thinking]
+
+Sure. Please paste the code you’d like me to review.
+
+[ Prompt: 20.4 t/s | Generation: 5.4 t/s ]
+
+>
 ```
