@@ -59,3 +59,54 @@ Once the metalink or target mirror passes the push epoch, verify dependency reso
 ```bash
 dnf --setopt=install_weak_deps=False install blender --assumeno --enablerepo=updates-testing --refresh --advisory=FEDORA-2026-338f6e8805
 ```
+
+# Fedora Rawhide
+
+## Verifying packages dependencies without installing Rawhide packages and without sudo privileges
+
+- Verifying additional install footprint
+```bash
+dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' download fedora-repos-rawhide
+
+rpm --checksig *.rpm
+# Expected: fedora-repos-rawhide-45-1.noarch.rpm: digests signatures OK
+
+rpm2cpio fedora-repos-rawhide-45-1.noarch.rpm | cpio -idmv -D /var/tmp/isolation/sysroot2
+
+dnf --setopt=reposdir=/var/tmp/isolation/sysroot2/usr/share/dnf5/repos.d --setopt install_weak_deps=0 repolist --all
+# Expected:
+# rawhide
+# rawhide-debuginfo
+# rawhide-source
+
+dnf --setopt=reposdir=/var/tmp/isolation/sysroot2/usr/share/dnf5/repos.d --setopt install_weak_deps=0 --refresh --releasever=rawhide --enablerepo=rawhide install llama-cpp --downloadonly
+
+Installing:
+ llama-cpp                                                       x86_64         0:b12651-2.fc46                                                  rawhide                              303.8 MiB
+
+...
+# Pulls in rocm-hip
+rocm-hip
+...
+
+Transaction Summary:
+ Installing:        87 packages
+ Upgrading:          3 packages
+ Replacing:          3 packages
+
+Total size of inbound packages is 2 GiB. Need to download 2 GiB.
+After this operation, 5 GiB extra will be used (install 5 GiB, remove 53 MiB).
+The operation will only download packages for the transaction.
+Is this ok [y/N]: n
+```
+
+- Verifying required packages on a live system:
+
+```bash
+dnf --setopt=reposdir=/var/tmp/isolation/sysroot2/usr/share/dnf5/repos.d --setopt install_weak_deps=0 --refresh --releasever=rawhide --enablerepo=rawhide repoquery --requires llama-cpp | grep vulkan
+
+Updating and loading repositories:
+ Fedora - Rawhide - Developmental packa 100% |  27.2 KiB/s |  10.5 KiB |  00m00s
+Repositories loaded.
+libvulkan.so.1()(64bit)
+```
