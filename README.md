@@ -46,3 +46,9 @@ Minimal Fedora 45 environment setup, bootstrap runbooks, and projects checklists
 ## Firefox Sandbox
 
 * [Isolated Firefox](./FIREFOX-SANDBOX.md)
+
+---
+
+## Fedora Testing
+
+* [Fedora Testing Tips](./FEDORA-TESTING.md)
