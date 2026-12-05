@@ -287,6 +287,9 @@ Run '/build/bin/llama <command> --help' for command-specific usage.
 
 ## Downloading Granite model , granite-4.2-3b-Q4_K_M.gguf (~ 2GB)
 
+> [!TIP]
+> [Official model selector page on ibm.com](https://www.ibm.com/granite/playground/model-selector/models/)
+
 - Prepare `/var/tmp/models` if missing:
 ```bash
 cd /var/tmp
