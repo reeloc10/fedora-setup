@@ -226,6 +226,9 @@ In the Mixer (`Alt+M`), right-click the empty processor slot **below** the instr
 - **Reverb:** Search `reverb` and select **ACE Reverb** (built-in algorithmic reverb, zero external files) or **LSP Impulse Reverb Stereo** (requires loading an impulse response `.wav` file).
 - **Dynamics & EQ:** Filter by `LSP` to insert stereo processors such as **LSP Parametric Equalizer x16 Stereo** or **LSP Compressor Stereo**.
 
+> [!TIP]
+> Use `View -> Maximize editor space` to allow easier filters ordering
+
 #### Known Diagnostics & Troubleshooting
 
 - **`SProv @ 0x... write failed, dropped event, time 0/0`:** Caused by Ardour's built-in Lua `SinGen` generator failing state-provider synchronization over IPC. Remove any track containing `SinGen` and use Yoshimi LV2 or ACE DTMF Phone instead.
