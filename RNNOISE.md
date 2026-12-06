@@ -2,7 +2,7 @@
 
 
 > [!NOTE]
-> Underline `rnnoise-devel` may have permissive BSD like license, allowing Apache-2.0 license for the wrapper.
+> Underlying `rnnoise-devel` may have permissive BSD like license, allowing Apache-2.0 license for the wrapper.
 
 > [!TIP]
 > For better malloc dynamic detection, use `-fsanitize=address -fno-sanitize-recover=all`
