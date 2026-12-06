@@ -49,5 +49,5 @@ mkdir -p /dev/shm/sysroot
 rpm2cpio <package1>*.rpm | cpio -idmv /dev/shm/sysroot
 ```
 
-[!TIP]
-For a detailed use case of downloaded rpm content and isolated invocation, see [CLANG.md](https://github.com/reeloc10/fedora-setup/blob/main/CLANG.md)
+> [!TIP]
+> For a detailed use case of downloaded rpm content and isolated invocation, see [CLANG.md](https://github.com/reeloc10/fedora-setup/blob/main/CLANG.md)
