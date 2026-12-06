@@ -1,6 +1,7 @@
 # Fedora (45) - Tasks & TODO
 
 ## Core Features
+- [ ] **-Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
 - [ ] **espeak-ng demo**
 - [ ] **Ardour 9 tutorials**
 - [ ] **Neovim tutorial**
