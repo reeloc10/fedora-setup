@@ -38,7 +38,7 @@ Fetch raw `.rpm` archives, verify their OpenPGP signatures, and unpack them into
 
 ```bash
 # Download raw RPMs without root or system installation
-dnf download <package1> <package2>
+dnf ... install ... --downloadonly
 
 # Verify OpenPGP signatures and payload digests before extraction
 rpm --checksig *.rpm
@@ -49,61 +49,5 @@ mkdir -p /dev/shm/sysroot
 rpm2cpio <package1>*.rpm | cpio -idmv /dev/shm/sysroot
 ```
 
-### Using an Extracted Toolchain & Sysroot
-
-Point `clang` and `ld.so` directly at your extracted sysroot for standalone compilation and execution:
-
-```bash
-# Compile against extracted headers and libraries
-/dev/shm/sysroot/usr/bin/clang \
-  --sysroot=/dev/shm/sysroot \
-  -I/dev/shm/sysroot/usr/include \
-  -B/dev/shm/sysroot/usr/bin \
-  <source.c> -o /dev/shm/a.out
-
-# Run binaries against extracted shared libraries
-LD_LIBRARY_PATH=/dev/shm/sysroot/usr/lib64 /dev/shm/sysroot/usr/bin/<binary>
-```
-
-## 3. ELF & Dynamic Symbol Inspection
-
-Inspect missing shared libraries (`DT_NEEDED`), dynamic symbols, and symbol versions on stripped Fedora binaries:
-
-```bash
-# Check resolved and missing shared library paths
-LD_LIBRARY_PATH=./usr/lib64 ldd ./usr/bin/<binary>
-
-# List direct NEEDED library SONAMEs
-readelf -d ./usr/bin/<binary> | grep NEEDED
-
-# List undefined dynamic symbols (use -D because .symtab is stripped)
-nm -D -u ./usr/bin/<binary>
-
-# Inspect dynamic symbols with version tags (e.g., @@VER)
-readelf --dyn-syms -W ./usr/bin/<binary> | grep UND
-```
-
-## 4. Minimal Shared Library Stubs (`ld.so` Bypass)
-
-> [!NOTE]
-> Zero-byte placeholder files (`touch libfoo.so.1`) fail at load time with `file too short` because `ld.so` requires a valid ELF header.
-
-To bypass non-critical hardware/backend shared libraries during CPU-only testing, compile a minimal shared object matching the expected `SONAME`:
-
-```c
-// File: stub.c
-// SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 reeloc10
-
-#include <stdio.h>
-
-int target_init_symbol(void) {
-    fprintf(stderr, "[stub] target_init_symbol called -> returning failure\n");
-    return -1;
-}
-```
-
-```bash
-clang -shared -fPIC -Wl,-soname,libtarget.so.1 stub.c -o ./usr/lib64/libtarget.so.1
-LD_LIBRARY_PATH=./usr/lib64 ./usr/bin/<binary>
-```
+[!TIP]
+For a detailed use case of downloaded rpm content and isolated invocation, see [CLANG.md](https://github.com/reeloc10/fedora-setup/blob/main/CLANG.md)
