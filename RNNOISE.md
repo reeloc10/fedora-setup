@@ -5,7 +5,11 @@
 > Underline `rnnoise-devel` may have permissive BSD like license, allowing Apache-2.0 license for the wrapper.
 
 > [!TIP]
-> For better malloc dynamic detection, use -fsanitize=address -fno-sanitize-recover=all
+> For better malloc dynamic detection, use `-fsanitize=address -fno-sanitize-recover=all`
+
+> [!CAUTION]
+> It will work for binaries in the sysroot
+> If disconnected from the sysroot, you may experience: `__asan_report_load4 undefined symbol`
 
 ## Enabling sanitize support
 
@@ -21,6 +25,19 @@ rpm --checksig *.rpm
 # Expected: compiler-rt-23.1.6-1.fc45.x86_64.rpm: digests signatures OK
 
 for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D/var/tmp/isolation/sysroot ; done
+```
+
+- Required pckages to add to sysroot installation:
+
+```bash
+ladspa-1.17-10.fc45.x86_64.rpm
+ladspa-devel-1.17-10.fc45.x86_64.rpm
+rnnoise-0.2-5.fc45.x86_64.rpm
+rnnoise-devel-0.2-5.fc45.x86_64.rpm
+speex-1.2.0-22.fc45.x86_64.rpm
+speex-devel-1.2.0-22.fc45.x86_64.rpm
+speexdsp-1.2.1-11.fc45.x86_64.rpm
+speexdsp-devel-1.2.1-11.fc45.x86_64.rpm
 ```
 
 
@@ -41,15 +58,96 @@ bwrap \
     --sysroot=/sysroot \
     -B/sysroot/usr/bin \
     -O2 -shared -fPIC -fvisibility=hidden \
-    -fsanitize=address -fno-sanitize-recover=all \
     -Wall -Wextra \
     /rnnnoise/rnnoise_ladspa.c \
     -L/sysroot/usr/lib64 -lrnnoise \
     -o /rnnnoise/rnnoise_ladspa.so
+
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot --ro-bind /dev/shm/clones/fedora-setup /origin \
+  --bind /var/tmp/isolation/packages/rnnnoise /rnnnoise \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  /sysroot/usr/bin/clang \
+    --sysroot=/sysroot \
+    -B/sysroot/usr/bin \
+    -O2 -shared -fPIC -fvisibility=hidden \
+    -Wall -Wextra \
+    /origin/speex_ladspa.c \
+    -L/sysroot/usr/lib64 -lspeexdsp \
+    -o /rnnnoise/speex_ladspa.so
+
 ```
 
 
-# Use environment variable to point ardour. i will need to include systems library locatoin.
+## Debugging
+
+```bash
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /var/tmp/isolation/sysroot/var/tmp /sysroot/var/tmp \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  --ro-bind /dev/shm/rnnoise /rnnnoise /sysroot//usr/bin/nm /rnnnoise/rnnoise_ladspa.so | grep ladspa_descriptor
+0000000000002550 T ladspa_descriptor
+```
+
+
+
+# Use environment variable to point ardour. i will need to include systems library location.
 ```bash
 LADSPA_PATH="/usr/lib64/ladspa:/var/tmp/isolation/packages/rnnnoise"
+```
+
+# Running in Ardour
+
+> [!TIP]
+> Use `General -> Path` to configure saves location to /sessions
+> Requires Ardour restart to take effect
+
+```bash
+bwrap \
+  --unshare-all \
+  --die-with-parent \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /run \
+  --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /usr /usr \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /etc /etc \
+  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
+  --ro-bind /var/tmp/isolation/packages/rnnnoise /rnnnoise \
+  --bind /var/tmp/ardour-sandbox/config /home/twitch1/.config/ardour9 \
+  --bind /var/tmp/ardour-sandbox/sessions /sessions \
+  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --clearenv \
+  --setenv HOME /home/twitch1 \
+  --setenv USER twitch1 \
+  --setenv PATH /usr/bin:/bin \
+  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
+  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv DISPLAY "$DISPLAY" \
+  --setenv XAUTHORITY /home/twitch1/.Xauthority \
+  --setenv GDK_BACKEND wayland \
+  --setenv GSK_RENDERER gl \
+  --setenv LADSPA_PATH "/usr/lib64/ladspa:/rnnnoise" \
+  /usr/bin/ardour9 -d
 ```

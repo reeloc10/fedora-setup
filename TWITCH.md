@@ -42,6 +42,52 @@
 
 ## OBS Setup and Workarounds
 
+### Bubblewrapped OBS
+
+> [!NOTE]
+> For network connection (while streaming), add `--share-net` after `--unshare-all`
+> Copy your original config for a configured start point
+
+```bash
+cp -rv ~/.config/obs-studio /var/tmp/obs-sandbox/config
+```
+
+- Isolated command:
+
+```bash
+bwrap \
+  --unshare-all \
+  --die-with-parent \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /run \
+  --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /usr /usr \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /etc /etc \
+  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
+  --bind /var/tmp/obs-sandbox/config /home/twitch1/.config/obs-studio \
+  --bind /var/tmp/obs-sandbox/cache /home/twitch1/.cache/obs-studio \
+  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --ro-bind "$XDG_RUNTIME_DIR/pulse" "$XDG_RUNTIME_DIR/pulse" \
+  --clearenv \
+  --setenv HOME /home/twitch1 \
+  --setenv USER twitch1 \
+  --setenv PATH /usr/bin:/bin \
+  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
+  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv PIPEWIRE_REMOTE "pipewire-0" \
+  --setenv PULSE_SERVER "unix:$XDG_RUNTIME_DIR/pulse/native" \
+  --setenv DISPLAY "$DISPLAY" \
+  --setenv XAUTHORITY /home/twitch1/.Xauthority \
+  --setenv GDK_BACKEND wayland \
+  --setenv QT_QPA_PLATFORM wayland \
+  obs
+```
+
 ### Recovering from OBS echo
 
 While OBS is closed:
