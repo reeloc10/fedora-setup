@@ -1,0 +1,41 @@
+@prefix doap:  <http://usefulinc.com/ns/doap#> .
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix lv2:   <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://github.com/reeloc10/rnnoise_stereo>
+    a lv2:Plugin, lv2:FilterPlugin ;
+    doap:name "RNNoise Stereo Suppressor" ;
+    doap:license "Apache-2.0" ;
+    doap:maintainer [
+        a foaf:Person ;
+        foaf:name "reeloc10" ;
+        foaf:homepage <https://github.com/reeloc10/fedora-setup>
+    ] ;
+    doap:developer [
+        a foaf:Person ;
+        foaf:name "reeloc10"
+    ] ;
+    lv2:project <https://github.com/reeloc10/fedora-setup> ;
+    lv2:optionalFeature lv2:hardRTCapable ;
+    lv2:port [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 0 ;
+        lv2:symbol "in_l" ;
+        lv2:name "Input Left"
+    ] , [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 1 ;
+        lv2:symbol "in_r" ;
+        lv2:name "Input Right"
+    ] , [
+        a lv2:OutputPort, lv2:AudioPort ;
+        lv2:index 2 ;
+        lv2:symbol "out_l" ;
+        lv2:name "Output Left"
+    ] , [
+        a lv2:OutputPort, lv2:AudioPort ;
+        lv2:index 3 ;
+        lv2:symbol "out_r" ;
+        lv2:name "Output Right"
+    ] .
