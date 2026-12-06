@@ -2,7 +2,6 @@
 
 ## Core Features
 - [ ] **espeak-ng demo**
-- [ ] **Native OpenAI-compatible API demo, utilizing llama.cpp framework and Granite models**
 - [ ] **Ardour 9 tutorials**
 - [ ] **Neovim tutorial**
 - [ ] **Infinite Neovim features**
@@ -19,6 +18,8 @@
 ## LLMs
 
 ## Completed
+- [x] **Ardour 9 LV2 filters integration** Added rnnoise, speexdsp
+- [x] **Native OpenAI-compatible API demo, utilizing llama.cpp framework and Granite models** - granite 4.2, 3B model only, 3GB memory
 - [x] **More source control features**
 - [x] **Markdown support refactoring with libtree-sitter-markdown**
 - [x] **Wayland clipboard integration (`wl-clipboard`)** — pipe terminal output via `cat lua_dev.lua | wl-copy` and sync Neovim's `+` register (`"+y`, `"+p`)
