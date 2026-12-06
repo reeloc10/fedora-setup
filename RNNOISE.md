@@ -1,4 +1,4 @@
-# Simple rnnoise ladspa wrapper
+# Simple rnnoise lv2 wrapper
 
 
 > [!NOTE]
@@ -48,7 +48,8 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
-  --bind /var/tmp/isolation/packages/rnnnoise /rnnnoise \
+  --ro-bind /dev/shm/clones/fedora-setup /origin \
+  --bind /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2 /lv2 \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --clearenv \
@@ -59,9 +60,9 @@ bwrap \
     -B/sysroot/usr/bin \
     -O2 -shared -fPIC -fvisibility=hidden \
     -Wall -Wextra \
-    /rnnnoise/rnnoise_ladspa.c \
+    /origin/rnnoise_lv2.c \
     -L/sysroot/usr/lib64 -lrnnoise \
-    -o /rnnnoise/rnnoise_ladspa.so
+    -o /lv2/rnnoise_lv2.so
 
 bwrap \
   --unshare-all \
@@ -69,7 +70,8 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind /var/tmp/isolation/sysroot /sysroot --ro-bind /dev/shm/clones/fedora-setup /origin \
-  --bind /var/tmp/isolation/packages/rnnnoise /rnnnoise \
+  --ro-bind /dev/shm/clones/fedora-setup /origin \
+  --bind /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2 /lv2 \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --clearenv \
@@ -80,9 +82,9 @@ bwrap \
     -B/sysroot/usr/bin \
     -O2 -shared -fPIC -fvisibility=hidden \
     -Wall -Wextra \
-    /origin/speex_ladspa.c \
+    /origin/speex_lv2.c \
     -L/sysroot/usr/lib64 -lspeexdsp \
-    -o /rnnnoise/speex_ladspa.so
+    -o /lv2/speex_lv2.so
 
 ```
 
@@ -102,15 +104,7 @@ bwrap \
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
-  --ro-bind /dev/shm/rnnoise /rnnnoise /sysroot//usr/bin/nm /rnnnoise/rnnoise_ladspa.so | grep ladspa_descriptor
-0000000000002550 T ladspa_descriptor
-```
-
-
-
-# Use environment variable to point ardour. i will need to include systems library location.
-```bash
-LADSPA_PATH="/usr/lib64/ladspa:/var/tmp/isolation/packages/rnnnoise"
+  --ro-bind /dev/shm/rnnoise /rnnnoise /sysroot//usr/bin/nm <so file> | grep <descriptor>
 ```
 
 # Running in Ardour
@@ -118,6 +112,9 @@ LADSPA_PATH="/usr/lib64/ladspa:/var/tmp/isolation/packages/rnnnoise"
 > [!TIP]
 > Use `General -> Path` to configure saves location to /sessions
 > Requires Ardour restart to take effect
+
+> [!TIP]
+> LV2_PATH `"/usr/lib64/lv2:/lv2"` points Ardour to /lv2 mount for additional filters
 
 ```bash
 bwrap \
@@ -133,7 +130,7 @@ bwrap \
   --ro-bind /etc /etc \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
   --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
-  --ro-bind /var/tmp/isolation/packages/rnnnoise /rnnnoise \
+  --ro-bind /var/tmp/isolation/packages/lv2 /lv2 \
   --bind /var/tmp/ardour-sandbox/config /home/twitch1/.config/ardour9 \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
@@ -148,6 +145,6 @@ bwrap \
   --setenv XAUTHORITY /home/twitch1/.Xauthority \
   --setenv GDK_BACKEND wayland \
   --setenv GSK_RENDERER gl \
-  --setenv LADSPA_PATH "/usr/lib64/ladspa:/rnnnoise" \
+  --setenv LV2_PATH "/usr/lib64/lv2:/lv2" \
   /usr/bin/ardour9 -d
 ```
