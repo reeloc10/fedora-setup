@@ -30,8 +30,8 @@ for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D/var/tmp/isolation/sysr
 - Required pckages to add to sysroot installation:
 
 ```bash
-ladspa-1.17-10.fc45.x86_64.rpm
-ladspa-devel-1.17-10.fc45.x86_64.rpm
+lv2-1.18.10-5.fc45.x86_64.rpm
+lv2-devel-1.18.10-5.fc45.x86_64.rpm
 rnnoise-0.2-5.fc45.x86_64.rpm
 rnnoise-devel-0.2-5.fc45.x86_64.rpm
 speex-1.2.0-22.fc45.x86_64.rpm
