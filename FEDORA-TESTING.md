@@ -60,6 +60,114 @@ Once the metalink or target mirror passes the push epoch, verify dependency reso
 dnf --setopt=install_weak_deps=False install blender --assumeno --enablerepo=updates-testing --refresh --advisory=FEDORA-2026-338f6e8805
 ```
 
+### 4. Reporting Results
+
+#### Bugzilla [2488866](https://bugzilla.redhat.com/show_bug.cgi?id=2488866)
+```txt
+Tested advisory `https://bodhi.fedoraproject.org/updates/FEDORA-2026-338f6e8805`.
+
+Although most of the extra dependencies have been removed, `blender` still pulls in `hiprt` (85.4 MiB, via `libhiprt64.so.3.0()(64bit)`) and `meshoptimizer` (347.3 KiB) as hard requirements even with `install_weak_deps=False`.
+
+Submitted Karma: -1
+
+AI assisted: Gemini
+```
+
+#### Bodhi [FEDORA-2026-338f6e8805](https://bodhi.fedoraproject.org/updates/FEDORA-2026-338f6e8805)
+```txt
+Although most of the extra dependencies have been removed, `blender` still pulls in `hiprt` (85.4 MiB) and `meshoptimizer` (347.3 KiB) as hard requirements even when `install_weak_deps=False` is set.
+
+Hence, the verification check did not pass.
+
+Submitted Karma: -1.
+
+AI assisted: Gemini
+
+Verification logs:
+
+$ dnf --setopt=install_weak_deps=False install blender --assumeno --enablerepo=updates-testing --refresh --advisory=FEDORA-2026-338f6e8805
+Updating and loading repositories:
+ Fedora 45 - x86_64 - Test Updates                                                                                                                     100% |  47.7 KiB/s |  10.5 KiB |  00m00s
+ Fedora 45 - x86_64 - Updates                                                                                                                          100% |  32.5 KiB/s |   6.7 KiB |  00m00s
+ Fedora 45 - x86_64                                                                                                                                    100% |  49.7 KiB/s |  20.4 KiB |  00m00s
+Repositories loaded.
+Package "blender-1:5.2.2-7.fc45.x86_64" is already installed.
+
+Package                                                          Arch           Version                                                          Repository                                Size
+Upgrading:
+ blender                                                         x86_64         1:5.3.0-7.fc45                                                   updates-testing                      288.6 MiB
+   replacing blender                                             x86_64         1:5.2.2-7.fc45                                                   updates                              259.1 MiB
+Installing dependencies:
+ hiprt                                                           x86_64         0:3.0-4.4fea77f.fc45                                             fedora                                85.4 MiB
+ meshoptimizer                                                   x86_64         0:1.3-1.fc45                                                     updates                              347.3 KiB
+
+Transaction Summary:
+ Installing:         2 packages
+ Upgrading:          1 package
+ Replacing:          1 package
+
+Total size of inbound packages is 116 MiB. Need to download 116 MiB.
+After this operation, 115 MiB extra will be used (install 374 MiB, remove 259 MiB).
+Operation aborted by the user.
+
+dnf repoquery --enablerepo=updates-testing --refresh --advisory=FEDORA-2026-338f6e8805 --setopt=install_weak_deps=False qi blender
+Updating and loading repositories:
+ Fedora 45 - x86_64 - Test Updates                                                                                                                     100% |  60.2 KiB/s |  10.5 KiB |  00m00s
+ Fedora 45 - x86_64 - Updates                                                                                                                          100% |  41.0 KiB/s |   6.7 KiB |  00m00s
+ Fedora 45 - x86_64                                                                                                                                    100% | 108.9 KiB/s |  20.4 KiB |  00m00s
+Repositories loaded.
+blender-1:5.3.0-7.fc45.x86_64
+
+$ dnf repoquery --enablerepo=updates-testing --advisory=FEDORA-2026-338f6e8805 --setopt=install_weak_deps=False --requires blender | grep hip
+Updating and loading repositories:
+Last metadata expiration check: 0:09:49 ago on 2026-12-07 04:53:53.
+Repositories loaded.
+libhiprt64.so.3.0()(64bit)
+
+$ dnf --enablerepo=updates-testing --setopt=install_weak_deps=False repoquery --arch x86_64 -i qi hiprt-3.0-4.4fea77f.fc45
+Updating and loading repositories:
+Last metadata expiration check: 0:07:29 ago on 2026-12-07 04:53:53.
+Repositories loaded.
+Name           : hiprt
+Epoch          : 0
+Version        : 3.0
+Release        : 4.4fea77f.fc45
+Architecture   : x86_64
+Download size  : 3.2 MiB
+Installed size : 85.4 MiB
+Source         : hiprt-3.0-4.4fea77f.fc45.src.rpm
+Repository     : fedora
+Summary        : HIP Raytracing
+URL            : https://github.com/GPUOpen-LibrariesAndSDKs/HIPRT
+License        : Apache-2.0 AND BSD-3-Clause AND MIT AND NCSA
+Description    : HIP RT is a ray tracing library for HIP, making it easy to write ray-tracing
+               : applications in HIP. The APIs and library are designed to be minimal, lower
+               : level, and simple to use and integrate into any existing HIP applications.
+Vendor         : Fedora Project
+
+$ dnf --enablerepo=updates-testing --setopt=install_weak_deps=False repoquery --arch x86_64 -i qi meshoptimizer-1.3-1.fc45
+Updating and loading repositories:
+Last metadata expiration check: 0:07:37 ago on 2026-12-07 04:53:53.
+Repositories loaded.
+Name           : meshoptimizer
+Epoch          : 0
+Version        : 1.3
+Release        : 1.fc45
+Architecture   : x86_64
+Download size  : 149.0 KiB
+Installed size : 347.3 KiB
+Source         : meshoptimizer-1.3-1.fc45.src.rpm
+Repository     : updates
+Summary        : Mesh optimization library
+URL            : https://meshoptimizer.org/
+License        : MIT AND (MIT OR Unlicense)
+Description    : meshoptimizer is a library that provides algorithms for optimizing meshes for
+               : rendering efficiency. It includes vertex-cache, overdraw, and vertex-fetch
+               : optimization, mesh simplification, generation of small mesh clusters, and
+               : vertex and index buffer codecs.
+Vendor         : Fedora Project
+```
+
 # Fedora Rawhide
 
 ## Verifying packages dependencies without installing Rawhide packages and without sudo privileges
