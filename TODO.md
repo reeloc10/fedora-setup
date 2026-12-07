@@ -7,9 +7,9 @@
 ### Active / In Progress
 
 ### Backlog / Planned
-- [ ] Clangd C files support (additional language use case)
+- [ ] Clangd C files (Neovim IDE additional language use case)
+- [ ] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
-- [ ] **Zig support in Neovim** (sysroot isolated)
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
@@ -29,6 +29,8 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] ZLS (Zig Language Server) sysroot isolated compilation
+- [x] **Zig compiler integration for c and zig files** (sysroot isolated)
 - [x] **Ardour 9 LV2 filters integration** Added rnnoise, speexdsp
 - [x] **Native OpenAI-compatible API demo, utilizing llama.cpp framework and Granite models** - granite 4.2, 3B model only, 3GB memory
 - [x] **More source control features**
