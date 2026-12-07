@@ -1,6 +1,6 @@
 # Fedora (45) - Tasks & TODO
 
-## tiny_debugger
+## Neovim IDE
 
 ### Bugfixes
 
