@@ -1,6 +1,17 @@
 # Fedora (45) - Tasks & TODO
 
-## Core Features
+## tiny_debugger
+
+### Bugfixes
+
+### Active / In Progress
+
+### Backlog / Planned
+- [ ] Clangd C files support (additional language use case)
+- [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
+- [ ] **Zig support in Neovim** (sysroot isolated)
+
+## Generic Core Features (Sysroot Included)
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
 - [ ] **espeak-ng demo**
 - [ ] **Ardour 9 tutorials**
@@ -14,11 +25,10 @@
 - [ ] **Add daily redeem count to reeloc10bot (requires affiliate status)**
 
 ## Stretch Goals
-- [ ] **Zig support in Neovim**
 
 ## LLMs
 
-## Completed
+## Completed - Generic
 - [x] **Ardour 9 LV2 filters integration** Added rnnoise, speexdsp
 - [x] **Native OpenAI-compatible API demo, utilizing llama.cpp framework and Granite models** - granite 4.2, 3B model only, 3GB memory
 - [x] **More source control features**
@@ -26,3 +36,30 @@
 - [x] **Wayland clipboard integration (`wl-clipboard`)** — pipe terminal output via `cat lua_dev.lua | wl-copy` and sync Neovim's `+` register (`"+y`, `"+p`)
 - [x] GitHub Copilot Neovim integration - waived
 - [x] Explore free API key in Google AI Studio (`GEMINI_API_KEY`) in a separate CLI project utilizing `urllib-inspector`, in Python - waived
+
+## Completed - Neovim IDE
+- [x] Evaluating lighter Granite 4.2 official download and local use on CPU-powered Fedora 45
+  * **Dependencies:** `llama.cpp` compilation
+  * `clang` requires `gcc`'s `libstdc++-devel` and `gcc-c++` on Fedora 45.
+- [x] Timer python demo in tests
+- [x] git worktree documentation, excluded from the IDE
+- [x] Shift may cause GitCommitVerbose editor quirk
+- [x] Status bar Normal mode quirk in first insert
+- [x] Fix `vim.api` completion and omnifunc desync in Lua modules
+- [x] Refactor common diff browser session helpers to reduce redundancy
+- [x] Tree-sitter markdown support for md files
+- [x] Native pure-lua minimal debugger hook integration
+- [x] Global history mode toggle (`t`) with star (`★`) target highlighting
+- [x] Dedicated left-side files navigator buffer
+- [x] Add basic markdown viewer
+- [x] Optimize tree-sitter node queries for faster python parsing
+
+## On Hold
+
+- [ ] Evaluating llama.cpp compilation with Vulkan API
+  ```bash
+  dnf install clang cmake ninja-build glslc spirv-headers-devel vulkan-loader-devel vulkan-tools --setopt install_weak_deps=0 --downloadonly
+  ```
+  * **Footprint:** Download ~120 MiB, additional footprint ~460 MiB.
+  * Capability of using an isolated sysroot acquired, and using isolated clang ; However, Vulkan has no meaning with no external dGPU
+  * Pending additional discrete GPU card.
