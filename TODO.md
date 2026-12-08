@@ -12,8 +12,9 @@
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
 
 ## Generic Core Features (Sysroot Included)
+- [ ] **`dnf group info games` review using isolated bubblewrap**
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
-- [ ] **espeak-ng demo**
+- [ ] **espeak-ng, flite TTS demo**
 - [ ] **Ardour 9 tutorials**
 - [ ] **Neovim tutorial**
 - [ ] **Infinite Neovim features**
@@ -23,6 +24,7 @@
 - [ ] **Generate own emojis**
 - [ ] **Generate own static PNG model**
 - [ ] **Add daily redeem count to reeloc10bot (requires affiliate status)**
+- [ ] **Join Fedora Quality (QA) via Fedora Join** ([Fedora Quality Docs](https://docs.fedoraproject.org/en-US/qa-docs/) / [Fedora Join](https://docs.fedoraproject.org/en-US/fedora-join/))
 
 ## Stretch Goals
 
