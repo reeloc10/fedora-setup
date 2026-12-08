@@ -26,6 +26,9 @@
 - [ ] **Add daily redeem count to reeloc10bot (requires affiliate status)**
 - [ ] **Join Fedora Quality (QA) via Fedora Join** ([Fedora Quality Docs](https://docs.fedoraproject.org/en-US/qa-docs/) / [Fedora Join](https://docs.fedoraproject.org/en-US/fedora-join/))
 
+## Copilot Marathons (Last week Of Month)
+- [ ] pylint fixes: [`nvim-tiny-ide/tiny_debugger.py`]
+
 ## Stretch Goals
 
 ## LLMs
