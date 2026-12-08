@@ -45,9 +45,65 @@ rpm --checksig *.rpm
 # Expected: <package>.fc45.x86_64.rpm: digests signatures OK
 
 # Unpack an RPM into a local staging root
-mkdir -p /dev/shm/sysroot
-rpm2cpio <package1>*.rpm | cpio -idmv /dev/shm/sysroot
+mkdir -p /var/tmp/isolation/sysroot
+for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /var/tmp/isolation/sysroot ; done
 ```
 
 > [!TIP]
 > For a detailed use case of downloaded rpm content and isolated invocation, see [CLANG.md](https://github.com/reeloc10/fedora-setup/blob/main/CLANG.md)
+
+# Examples
+
+## pylint
+```bash
+dnf --setopt install_weak_deps=0 install pylint --downloadonly --assumeno | grep fc45 | cut -d" " -f 2 > pkgs
+cat pkgs
+# Verify pkgs file content
+for F in `cat /dev/shm/pkgs ` ; do echo $F ; dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' --setopt install_weak_deps=0 download $F ; done
+rpm --checksig *.rpm
+for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /var/tmp/isolation/sysroot ; done
+```
+- Invocation:
+```bash
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /usr/lib/python3.15 /usr/lib/python3.15 \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind /bin /bin \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  --setenv PYTHONPATH /sysroot/usr/lib/python3.15/site-packages:/usr/lib/python3.15/site-packages \
+  --setenv PYTHONNOUSERSITE 1 \
+  --setenv HOME /tmp \
+  /sysroot/usr/bin/pylint --help
+
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /usr/lib/python3.15 /usr/lib/python3.15 \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind /bin /bin \
+  --ro-bind /dev/shm/clones/nvim-tiny-ide /code \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  --setenv PYTHONPATH /sysroot/usr/lib/python3.15/site-packages:/usr/lib/python3.15/site-packages \
+  --setenv PYTHONNOUSERSITE 1 \
+  --setenv HOME /tmp \
+  /sysroot/usr/bin/pylint -v --reports=y --score=y --persistent=n '/code/*.py'
+
+# Your code has been rated at 9.65/10
+# Checked 2 files/modules (/code/zls_json_test.py, /code/tiny_debugger.py), skipped 0 files/modules
+```
