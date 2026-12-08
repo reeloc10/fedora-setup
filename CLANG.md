@@ -126,6 +126,33 @@ bwrap \
   /output/test_bin
 ```
 
+## Static analysis
+- Add `clang-tools-extra-23.1.6-1.fc45.x86_64.rpm` to clang sysroot
+- Example run:
+```bash
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /dev/shm/clones/fedora-setup /fedora-setup \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /var/tmp/isolation/output /output \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  /sysroot/usr/bin/clang-tidy \
+    --checks='bugprone-*,-bugprone-easily-swappable-parameters,performance-*' \
+    /fedora-setup/main.c \
+    -- --sysroot=/sysroot
+# 1 warning generated.
+# Suppressed 1 warnings (1 in non-user code).
+# Use -header-filter=.* or leave it as default to display errors from all non-system headers. Use -system-headers to display errors from system headers as well.
+```
+
 # llama.cpp + clang - Building from source
 
 ## Requirements
