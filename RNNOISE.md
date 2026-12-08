@@ -116,6 +116,11 @@ bwrap \
 > [!TIP]
 > LV2_PATH `"/usr/lib64/lv2:/lv2"` points Ardour to /lv2 mount for additional filters
 
+- Prepare rw folders if missing
+```bash
+mkdir -p /var/tmp/ardour-sandbox/{config,sessions}
+```
+- Invoke Ardour in a sandbox
 ```bash
 bwrap \
   --unshare-all \
