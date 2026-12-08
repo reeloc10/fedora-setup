@@ -99,7 +99,7 @@ bwrap \
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
-  --setenv PYTHONPATH /sysroot/usr/lib/python3.15/site-packages:/usr/lib/python3.15/site-packages \
+  --setenv PYTHONPATH /code:/sysroot/usr/lib/python3.15/site-packages:/usr/lib/python3.15/site-packages \
   --setenv PYTHONNOUSERSITE 1 \
   --setenv HOME /tmp \
   /sysroot/usr/bin/pylint -v --reports=y --score=y --persistent=n '/code/*.py'
