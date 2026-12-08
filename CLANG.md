@@ -17,13 +17,31 @@ dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fe
 rpm --checksig *.rpm
 ```
 
-## Extracting rpm to /dev/shm/sysroot
+## Extracting rpm to /var/tmp/isolation/sysroot
 
 > [!NOTE]
-> Assuming extract destination /dev/shm/sysroot
+> Assuming extract destination /var/tmp/isolation/sysroot
+
+Minimal requirements:
+```bash
+dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' repoquery -l clang-libs | grep stddef.h
+# /usr/lib/clang/23/include/__stddef_header_macro.h
+# /usr/lib/clang/23/include/stddef.h
+```
+> [!NOTE]
+> Dependencies explained under [clang dependencies](#clang-dependencies).
 
 ```bash
-for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /dev/shm/sysroot ; done
+mkdir -p /var/tmp/isolation/{sysroot,packages}
+cd /var/tmp/isolation/packages
+dnf --setopt install_weak_deps=0 install clang --downloadonly --assumeno | grep fc45 | cut -d" " -f 2 > pkgs
+cat pkgs
+# Verify pkgs file content, remove unrequired packages
+for F in `cat pkgs ` ; do echo $F ; dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' --setopt install_weak_deps=0 download --arch=x86_64 $F ; done
+
+rpm --checksig *.rpm
+
+for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /var/tmp/isolation/sysroot ; done
 ```
 
 - Manual soft links:
@@ -33,7 +51,9 @@ for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /dev/shm/sysroot ; don
 > - This loop generates symlinks without hardcoded absolute paths (`/dev/shm/sysroot/...`). It may still work if the sysroot directory is relocated.
 
 ```bash
-/var/tmp/isolation/sysroot/lib64% for F in ../usr/lib64/*.so*; do echo $F ; if [ -e "$F" ]; then ln -s "$F" $(basename "$F") ; fi ; done
+mkdir -p /var/tmp/isolation/sysroot/lib64
+cd  /var/tmp/isolation/sysroot/lib64
+for F in ../usr/lib64/*.so*; do echo $F ; if [ -e "$F" ]; then ln -s "$F" $(basename "$F") ; fi ; done
 ```
 ## bwrap Unittests:
 
@@ -45,7 +65,6 @@ bwrap \
   --dev /dev \
   --proc /proc \
   --ro-bind /dev/shm/clones/urllib-inspector /urllib-inspector \
-  --ro-bind /var/tmp/models /models \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --ro-bind /usr/bin /usr/bin \
@@ -66,23 +85,27 @@ python3 urllib_inspector.py "https://mirrors.fedoraproject.org/metalink?repo=upd
 
 ```bash
 
+mkdir /var/tmp/isolation/output
+
 bwrap \
   --unshare-all \
   --dev /dev \
   --proc /proc \
   --tmpfs /tmp \
+  --bind /var/tmp/isolation/output /output \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
-  --ro-bind /var/tmp/isolation/sysroot/var/tmp /sysroot/var/tmp \
+  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /dev/shm/clones/fedora-setup /fedora-setup \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
-  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64 \
   /sysroot/usr/bin/clang \
     --sysroot=/sysroot \
     -B/sysroot/usr/bin \
-    /sysroot/var/tmp/main.c \
-    -o /sysroot/var/tmp/test_bin
+    /fedora-setup/main.c \
+    -o /output/test_bin
 ```
 
 - Testing:
@@ -94,12 +117,13 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /var/tmp/isolation/output /output \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
-  /sysroot/var/tmp/test_bin
+  /output/test_bin
 ```
 
 # llama.cpp + clang - Building from source
@@ -107,6 +131,13 @@ bwrap \
 ## Requirements
 
 ### clang dependencies:
+
+Regarding glibc, libgcc, libstdc++ dependencies:
+
+| Approach | Redundancy | Host Dependency | Fit for Ephemeral Sysroots |
+| :--- | :--- | :--- | :--- |
+| **No install** (bind host runtime dirs, e.g., `--ro-bind /lib64 /sysroot/lib64`) | Lower (reuses existing host libraries) | Depends on host runtime libraries | Better when the sysroot is short-lived/ephemeral |
+| **Install duplicate** (unpack runtime RPMs into the sysroot) | Higher (duplicates files already on the host) | Independent of host runtime changes | Less preferred for short-lived/ephemeral sysroots |
 
 ```bash
 
@@ -156,7 +187,7 @@ llama-cpp-b9840-2.fc45.src.rpm
 > Required WA for C++:
 
 ```bash
-/dev/shm/sysroot/usr/lib64% ln -s libstdc++.so.6.0.36 libstdc++.so
+.../sysroot/usr/lib64% ln -s libstdc++.so.6.0.36 libstdc++.so
 ```
 
 - Extract llama source rpm to a source folder:
