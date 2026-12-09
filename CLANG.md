@@ -86,7 +86,9 @@ python3 urllib_inspector.py "https://mirrors.fedoraproject.org/metalink?repo=upd
 ```bash
 
 mkdir /var/tmp/isolation/output
-
+# --ro-bind will not allow bwrap to create these folders if missing
+mkdir -p /var/tmp/isolation/sysroot/lib64
+mkdir -p /var/tmp/isolation/sysroot/usr/lib/clang/23/include
 bwrap \
   --unshare-all \
   --dev /dev \
@@ -95,6 +97,7 @@ bwrap \
   --bind /var/tmp/isolation/output /output \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
   --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /usr/lib/clang/23/include /sysroot/usr/lib/clang/23/include \
   --ro-bind /dev/shm/clones/fedora-setup /fedora-setup \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
