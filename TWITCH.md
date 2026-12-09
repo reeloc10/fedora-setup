@@ -181,3 +181,11 @@ In addition one may wish selective application capture rather than capturing all
     ```
 4. Testing
 - Record a short capture with no video, and verify that only the routed Ardour audio (not general desktop sound) is heard.
+
+### OBS Mute Hotkey
+1. Open **File > Settings > Hotkeys** in OBS Studio.
+2. Under **Audio Output Capture (PulseAudio)**, choose **Mute** and assign a key (e.g., `Ctrl+M`).
+3. Choose **Unmute** and assign the same key (e.g., `Ctrl+M`) to toggle mute on and off.
+4. Click **Apply** and **OK**.
+5. Verification: Pressing the assigned key toggles mute on and off without any transient spike.
+- Meter becomes greyed out and voice is muted during recordings.
