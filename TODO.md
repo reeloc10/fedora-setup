@@ -10,6 +10,7 @@
 - [ ] Clangd C files (Neovim IDE additional language use case)
 - [ ] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
+- [ ] Docs cleanup, using init scripts, and refactoring Sound (Ardour/LV2).
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
