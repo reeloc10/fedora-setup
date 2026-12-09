@@ -122,6 +122,21 @@ bwrap \
   --ro-bind /dev/shm/rnnoise /rnnnoise /sysroot//usr/bin/nm <so file> | grep <descriptor>
 ```
 
+# Additional audio filters available in Fedora for sysroot
+
+```bash
+# Resolve package + dependency names into pkgs (review pkgs before downloading)
+dnf --setopt=install_weak_deps=0 \
+  --setopt=fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' \
+  --setopt=updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' \
+  install lv2-EQ10Q-plugins lv2-x42-plugins lv2-ir-plugins lv2-mdala-plugins lv2-abGate --downloadonly --assumeno | grep fc45 | cut -d" " -f 2 > pkgs
+cat pkgs
+
+for F in `cat pkgs ` ; do echo $F ; dnf --setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https' --setopt updates.metalink='https://mirrors.fedoraproject.org/metalink?repo=updates-released-f$releasever&arch=$basearch&protocol=https' --setopt install_weak_deps=0 download --arch=x86_64 --arch=noarch $F ; done
+rpm --checksig *.rpm
+for F in *.rpm ; do echo $F ; rpm2cpio $F | cpio -idmv -D /var/tmp/isolation/sysroot ; done
+```
+
 # Running in Ardour
 
 > [!TIP]
@@ -166,6 +181,7 @@ bwrap \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
   --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
   --ro-bind /var/tmp/isolation/packages/lv2 /lv2 \
+  --ro-bind /var/tmp/isolation/sysroot/usr /sysroot/usr \
   --bind /var/tmp/ardour-sandbox/config /home/twitch1/.config/ardour9 \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
@@ -180,6 +196,6 @@ bwrap \
   --setenv XAUTHORITY /home/twitch1/.Xauthority \
   --setenv GDK_BACKEND wayland \
   --setenv GSK_RENDERER gl \
-  --setenv LV2_PATH "/usr/lib64/lv2:/lv2" \
+  --setenv LV2_PATH "/usr/lib64/lv2:/lv2:/sysroot/usr/lib64/lv2" \
   /usr/bin/ardour9 -d
 ```
