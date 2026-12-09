@@ -169,5 +169,15 @@ In addition one may wish selective application capture rather than capturing all
     diff /dev/shm/pw_link_before /dev/shm/pw_link_after
     ```
     5. Verify Ardour master output increases the OBS **Audio Output Capture (PulseAudio)** meter (or verify mic input if routing a mic through Ardour)
+    6. Disconnect direct speaker output from Ardour master (avoids echo when monitoring via OBS and `Ambiguous latency` warnings)
+    ```bash
+    pw-link -d "ardour:Master/audio_out 1" alsa_output.pci-0000_00_03.0.analog-stereo:playback_FL
+    pw-link -d "ardour:Master/audio_out 2" alsa_output.pci-0000_00_03.0.analog-stereo:playback_FR
+    ```
+    7. Reconnect direct speaker output to Ardour master once finished and Ardour is back in standalone mode:
+    ```bash
+    pw-link "ardour:Master/audio_out 1" alsa_output.pci-0000_00_03.0.analog-stereo:playback_FL
+    pw-link "ardour:Master/audio_out 2" alsa_output.pci-0000_00_03.0.analog-stereo:playback_FR
+    ```
 4. Testing
 - Record a short capture with no video, and verify that only the routed Ardour audio (not general desktop sound) is heard.
