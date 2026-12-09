@@ -135,6 +135,21 @@ bwrap \
 ```bash
 mkdir -p /var/tmp/ardour-sandbox/{config,sessions}
 ```
+
+> [!TIP]
+> To reduce audio dropouts (xruns) under software rendering, consider temporarily increasing the PipeWire buffer quantum to `2048` frames (note that this raises live monitoring latency and applies globally to PipeWire):
+```bash
+# Get global PipeWire quantum to restore later
+OLD_QUANTUM=$(pw-metadata -n settings 0 clock.force-quantum | grep -oP "value:'\K[^']+")
+echo "OLD_QUANTUM=${OLD_QUANTUM}"
+
+# Set PipeWire buffer quantum to 2048 frames
+pw-metadata -n settings 0 clock.force-quantum 2048
+
+# Restore previous quantum or clear forced override when finished
+pw-metadata -n settings 0 clock.force-quantum "${OLD_QUANTUM:-0}"
+```
+
 - Invoke Ardour in a sandbox
 ```bash
 bwrap \
