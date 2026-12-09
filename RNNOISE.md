@@ -166,36 +166,7 @@ pw-metadata -n settings 0 clock.force-quantum "${OLD_QUANTUM:-0}"
 ```
 
 - Invoke Ardour in a sandbox
+See also [init_ardour.zsh](https://github.com/reeloc10/fedora-setup/blob/main/init_ardour.zsh)
 ```bash
-bwrap \
-  --unshare-all \
-  --die-with-parent \
-  --dev /dev \
-  --proc /proc \
-  --tmpfs /tmp \
-  --tmpfs /run \
-  --dir "$XDG_RUNTIME_DIR" \
-  --ro-bind /usr /usr \
-  --ro-bind /lib64 /lib64 \
-  --ro-bind /etc /etc \
-  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
-  --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
-  --ro-bind /var/tmp/isolation/packages/lv2 /lv2 \
-  --ro-bind /var/tmp/isolation/sysroot/usr /sysroot/usr \
-  --bind /var/tmp/ardour-sandbox/config /home/twitch1/.config/ardour9 \
-  --bind /var/tmp/ardour-sandbox/sessions /sessions \
-  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
-  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
-  --clearenv \
-  --setenv HOME /home/twitch1 \
-  --setenv USER twitch1 \
-  --setenv PATH /usr/bin:/bin \
-  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
-  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
-  --setenv DISPLAY "$DISPLAY" \
-  --setenv XAUTHORITY /home/twitch1/.Xauthority \
-  --setenv GDK_BACKEND wayland \
-  --setenv GSK_RENDERER gl \
-  --setenv LV2_PATH "/usr/lib64/lv2:/lv2:/sysroot/usr/lib64/lv2" \
-  /usr/bin/ardour9 -d
+zsh `<cloned folder>`/init_ardour.zsh
 ```
