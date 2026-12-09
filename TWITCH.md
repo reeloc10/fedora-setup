@@ -125,3 +125,49 @@ Configure up to 6 independent stereo audio tracks to separate live stream audio 
 Set **Output Mode** to **Advanced**:
 
 - **Streaming tab:** Set **Audio Track** to **1**. Enable **Twitch VOD Track** and set it to **2**.
+
+### Connecting Ardour output to OBS input
+
+Ardour has advanced capabilities one may want to use for OBS capture.
+
+In addition one may wish selective application capture rather than capturing all desktop audio.
+
+1. Disable default desktop capturing
+- Open File > Settings > Audio.
+- Under Global Audio Devices, set Desktop Audio and Desktop Audio 2 to Disabled, then click Apply and OK.
+- Verification: The Desktop Audio meter bar disappears from the OBS Audio Mixer dock.
+
+2. Disable default Microphone capturing
+- Open File > Settings > Audio.
+- Under Global Audio Devices, set Mic/Auxiliary Audio (and Mic/Auxiliary Audio 2–4 if any are enabled) to Disabled, then click Apply and OK.
+- Verification: The mic channel disappears from the OBS Audio Mixer dock.
+
+3. Using pw-link
+- Package `pipewire-utils-1.6.12-1.fc45.x86_64`
+    1. Save PipeWire links before changes (in `/dev/shm` so the working tree stays clean)
+    ```bash
+    pw-link -iol > /dev/shm/pw_link_before
+    ```
+    2. Create an intermediate PipeWire null sink (exposed to PulseAudio clients)
+    ```bash
+    pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=obs_isolated node.description="OBS_Isolated" media.class=Audio/Sink object.linger=true }'
+    ```
+    3. In OBS, add **Audio Output Capture (PulseAudio)** and choose **OBS_Isolated**
+    4. Connect Ardour output to `obs_isolated` input ports
+    ```bash
+    # Review output ports
+    pw-link -o
+    # Detect Ardour master output, 2 channels (stereo)
+    # Review input ports
+    pw-link -i
+    # Detect obs_isolated input ports (obs_isolated:playback_FL / playback_FR)
+    # Connect Ardour output to obs_isolated input ports
+    pw-link "ardour:Master/audio_out 1" obs_isolated:playback_FL
+    pw-link "ardour:Master/audio_out 2" obs_isolated:playback_FR
+    # Review changes
+    pw-link -iol > /dev/shm/pw_link_after
+    diff /dev/shm/pw_link_before /dev/shm/pw_link_after
+    ```
+    5. Verify Ardour master output increases the OBS **Audio Output Capture (PulseAudio)** meter (or verify mic input if routing a mic through Ardour)
+4. Testing
+- Record a short capture with no video, and verify that only the routed Ardour audio (not general desktop sound) is heard.
