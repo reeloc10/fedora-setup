@@ -42,12 +42,18 @@ speexdsp-devel-1.2.1-11.fc45.x86_64.rpm
 
 
 ```bash
+
+mkdir -p /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2
+
+ln -s /usr/lib64/librnnoise.so.0.4.1 /var/tmp/isolation/sysroot/usr/lib64/librnnoise.so.0.4.1
+
 bwrap \
   --unshare-all \
   --dev /dev \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /lib64 /sysroot/lib64 \
   --ro-bind /dev/shm/clones/fedora-setup /origin \
   --bind /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2 /lv2 \
   --ro-bind /usr/lib64 /usr/lib64 \
@@ -64,12 +70,17 @@ bwrap \
     -L/sysroot/usr/lib64 -lrnnoise \
     -o /lv2/rnnoise_lv2.so
 
+ls -alhtr --color=auto /var/tmp/isolation/sysroot/usr/lib64/libspeexds*
+# lrwxrwxrwx. /var/tmp/isolation/sysroot/usr/lib64/libspeexdsp.so -> libspeexdsp.so.1.5.2
+F=libspeexdsp.so.1.5.2 && ln -s /usr/lib64/$F /var/tmp/isolation/sysroot/usr/lib64/$F
+
 bwrap \
   --unshare-all \
   --dev /dev \
   --proc /proc \
   --tmpfs /tmp \
-  --ro-bind /var/tmp/isolation/sysroot /sysroot --ro-bind /dev/shm/clones/fedora-setup /origin \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /lib64 /sysroot/lib64 \
   --ro-bind /dev/shm/clones/fedora-setup /origin \
   --bind /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2 /lv2 \
   --ro-bind /usr/lib64 /usr/lib64 \
@@ -86,8 +97,12 @@ bwrap \
     -L/sysroot/usr/lib64 -lspeexdsp \
     -o /lv2/speex_lv2.so
 
+cp /dev/shm/clones/fedora-setup/*.ttl /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2
+ls -ah --color=auto /var/tmp/isolation/packages/lv2/reeloc-denoisers.lv2
+# .  ..  manifest.ttl  rnnoise_lv2.so  rnnoise_lv2.ttl  speex_lv2.so  speex_lv2.ttl
 ```
 
+See [LV2_README.md](https://github.com/reeloc10/fedora-setup/blob/main/LV2_README.md) for more details.
 
 ## Debugging
 
