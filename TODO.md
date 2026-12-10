@@ -7,8 +7,6 @@
 ### Active / In Progress
 
 ### Backlog / Planned
-- [ ] Clangd C files (Neovim IDE additional language use case)
-- [ ] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [ ] Docs cleanup, using init scripts, and refactoring Sound (Ardour/LV2).
 
@@ -35,6 +33,8 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] Clangd C files (Neovim IDE additional language use case)
+- [x] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [x] ZLS (Zig Language Server) sysroot isolated compilation
 - [x] **Zig compiler integration for c and zig files** (sysroot isolated)
 - [x] **Ardour 9 LV2 filters integration** Added rnnoise, speexdsp
