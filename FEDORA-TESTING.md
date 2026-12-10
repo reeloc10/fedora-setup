@@ -168,6 +168,55 @@ Description    : meshoptimizer is a library that provides algorithms for optimiz
 Vendor         : Fedora Project
 ```
 
+#### Bugzilla [2488866](https://bugzilla.redhat.com/show_bug.cgi?id=2488866) 2nd update
+
+```txt
+Retested advisory `https://bodhi.fedoraproject.org/updates/FEDORA-2026-338f6e8805` with `blender-1:5.3.1-1.fc45`.
+
+`blender-1:5.3.1-1.fc45` still pulls in `hiprt` (85.4 MiB) and `meshoptimizer` (347.3 KiB) as hard requirements even with `install_weak_deps=False`.
+
+Submitted Karma: -1.
+
+AI assisted: Gemini
+```
+
+#### Bodhi [FEDORA-2026-338f6e8805](https://bodhi.fedoraproject.org/updates/FEDORA-2026-338f6e8805) 2nd update
+```txt
+Retested with `blender-1:5.3.1-1.fc45`.
+
+`blender` still pulls in `hiprt` (85.4 MiB) and `meshoptimizer` (347.3 KiB) as hard requirements even when `install_weak_deps=False` is set.
+
+Hence, the verification check did not pass.
+
+Submitted Karma: -1.
+
+AI assisted: Gemini
+
+Verification logs:
+
+$ dnf --setopt=install_weak_deps=False install blender --assumeno --enablerepo=updates-testing --refresh --advisory=FEDORA-2026-338f6e8805
+...
+Upgrading:
+ blender                                                         x86_64         1:5.3.1-1.fc45                                                    updates-testing                      293.8 MiB
+   replacing blender                                             x86_64         1:5.2.2-7.fc45                                                    updates                              259.1 MiB
+Installing dependencies:
+ hiprt                                                           x86_64         0:3.0-4.4fea77f.fc45                                              fedora                                85.4 MiB
+ meshoptimizer                                                   x86_64         0:1.3-1.fc45                                                      updates                              347.3 KiB
+
+Transaction Summary:
+ Installing:         2 packages
+ Upgrading:          1 package
+ Replacing:          1 package
+
+Total size of inbound packages is 119 MiB. Need to download 119 MiB.
+After this operation, 120 MiB extra will be used (install 380 MiB, remove 259 MiB).
+
+$ dnf repoquery --enablerepo=updates-testing --advisory=FEDORA-2026-338f6e8805 --setopt=install_weak_deps=False --requires blender-1:5.3.1-1.fc45.x86_64 | grep -E "hiprt|meshoptimizer"
+...
+libhiprt64.so.3.0()(64bit)
+libmeshoptimizer.so.1()(64bit)
+```
+
 # Fedora Rawhide
 
 ## Verifying packages dependencies without installing Rawhide packages and without sudo privileges
