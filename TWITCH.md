@@ -63,6 +63,7 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /run \
+  --ro-bind /run/systemd/resolve /run/systemd/resolve \
   --dir "$XDG_RUNTIME_DIR" \
   --ro-bind /usr /usr \
   --ro-bind /lib64 /lib64 \
@@ -90,6 +91,15 @@ bwrap \
   obs
 ```
 
+### Troubleshooting DNS issues
+
+Verify non-empty output:
+
+```bash
+bwrap \
+...
+getent ahosts ingest.global-contribute.live-video.net
+```
 ### Recovering from OBS echo
 
 While OBS is closed:
