@@ -217,7 +217,7 @@ llama-cpp-b9840-2.fc45.src.rpm
 > Required WA for C++:
 
 ```bash
-.../sysroot/usr/lib64% ln -s libstdc++.so.6.0.36 libstdc++.so
+ln -s /usr/lib64/libstdc++.so.6 /var/tmp/isolation/sysroot/usr/lib64/libstdc++.so
 ```
 
 - Extract llama source rpm to a source folder:
