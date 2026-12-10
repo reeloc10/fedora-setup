@@ -49,14 +49,15 @@
 > Copy your original config for a configured start point
 
 ```bash
-cp -rv ~/.config/obs-studio /var/tmp/obs-sandbox/config
+mkdir -p /var/tmp/obs-sandbox/output/.config
+cp -rv ~/.config/obs-studio /var/tmp/obs-sandbox/output/.config/obs-studio
 ```
 
 - Isolated command:
 
 ```bash
 bwrap \
-  --unshare-all \
+  --unshare-all --share-net \
   --die-with-parent \
   --dev /dev \
   --proc /proc \
@@ -67,22 +68,23 @@ bwrap \
   --ro-bind /lib64 /lib64 \
   --ro-bind /etc /etc \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
-  --ro-bind "$XAUTHORITY" /home/twitch1/.Xauthority \
-  --bind /var/tmp/obs-sandbox/config /home/twitch1/.config/obs-studio \
-  --bind /var/tmp/obs-sandbox/cache /home/twitch1/.cache/obs-studio \
+  --bind /var/tmp/obs-sandbox/output "$HOME" \
+  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
   --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
   --ro-bind "$XDG_RUNTIME_DIR/pulse" "$XDG_RUNTIME_DIR/pulse" \
+  --ro-bind "$XDG_RUNTIME_DIR/bus" "$XDG_RUNTIME_DIR/bus" \
   --clearenv \
-  --setenv HOME /home/twitch1 \
-  --setenv USER twitch1 \
+  --setenv HOME "$HOME" \
+  --setenv USER "$USER" \
   --setenv PATH /usr/bin:/bin \
   --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
   --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv DBUS_SESSION_BUS_ADDRESS "$DBUS_SESSION_BUS_ADDRESS" \
   --setenv PIPEWIRE_REMOTE "pipewire-0" \
   --setenv PULSE_SERVER "unix:$XDG_RUNTIME_DIR/pulse/native" \
   --setenv DISPLAY "$DISPLAY" \
-  --setenv XAUTHORITY /home/twitch1/.Xauthority \
+  --setenv XAUTHORITY "$HOME/.Xauthority" \
   --setenv GDK_BACKEND wayland \
   --setenv QT_QPA_PLATFORM wayland \
   obs
