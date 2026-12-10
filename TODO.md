@@ -8,7 +8,9 @@
 
 ### Backlog / Planned
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
-- [ ] Docs cleanup, using init scripts, and refactoring Sound (Ardour/LV2).
+- [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
+- [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
+- [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
