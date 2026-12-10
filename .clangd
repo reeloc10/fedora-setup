@@ -1,0 +1,21 @@
+# File: .clangd
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 reeloc10
+
+If:
+  PathMatch: .*\.(c|cc|h)$
+CompileFlags:
+  Add:
+    - -std=c17
+    - -isystem/usr/lib/clang/23/include
+    - -isystem/sysroot/usr/include
+---
+If:
+  PathMatch: .*\.(cpp|cxx|hpp)$
+CompileFlags:
+  Add:
+    - -std=c++20
+    - -isystem/usr/lib/clang/23/include
+    - -isystem/sysroot/usr/include/c++/16
+    - -isystem/sysroot/usr/include/c++/16/x86_64-redhat-linux
+    - -isystem/sysroot/usr/include
