@@ -44,3 +44,16 @@ env \
   PACKAGES="/var/tmp/isolation/packages" \
   zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh inotify-tools-4.25.9.0-2.fc45.x86_64
 ```
+
+## slang-server.nvim integration
+
+The [slang-server.nvim](https://github.com/hudson-trading/slang-server.nvim) plugin is **omitted** in this minimal setup because standard Neovim LSP functionality already covers core editing workflows, and adding the plugin introduces extra plugin dependencies (`nui.nvim` plus optional pickers such as `FzfLua`, `Telescope`, or `Snacks Picker`).
+
+### Why It Is Omitted (Dependency Scope)
+- **Extra plugin dependencies:** `slang-server.nvim` depends on `nui.nvim` and integrates optional pickers (`FzfLua`, `Telescope`, or `Snacks Picker`) for hierarchy search, which conflicts with keeping the Neovim configuration lightweight and free of extra plugin trees.
+- **Non-LSP extras vs. core LSP:** The plugin targets non-LSP extensions (hierarchy/cell views, code-lens instance/iteration selection, waveform helpers, and picker-backed hierarchy search) rather than basic LSP diagnostics, hover, or navigation.
+
+### Notes if Enabled Later
+- Verify `slang-server` is reachable in `PATH` inside your `bwrap` environment before opening `.sv` or `.svh` files.
+- Keep `.slang/server.json` in the project root so `slang-server` resolves include directories and top-level modules consistently.
+- Check `:checkhealth vim.lsp` to confirm `slang_server` attaches to SystemVerilog buffers.
