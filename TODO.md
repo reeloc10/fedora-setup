@@ -36,7 +36,7 @@
 ## LLMs
 
 ## Completed - Generic
-- [x] System Verilog 2023 (Neovim IDE) - [https://github.com/MikePopoloski/slang](https://github.com/MikePopoloski/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
+- [x] System Verilog 2023 (Neovim IDE) - [MikePopoloski/slang](https://github.com/MikePopoloski/slang), [AndrewNolte/slang](https://github.com/AndrewNolte/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
 - [x] Clangd C files (Neovim IDE additional language use case)
 - [x] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [x] ZLS (Zig Language Server) sysroot isolated compilation
