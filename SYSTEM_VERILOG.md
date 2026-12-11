@@ -19,3 +19,6 @@ bwrap \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
   nvim -u /origin/nvim-tiny-ide/init.lua /origin/fedora-setup/sv/counter_tb.sv
 ```
+
+## .slang configuration example
+[.slang/server.json](https://github.com/reeloc10/fedora-setup/blob/main/sv/.slang/server.json)
