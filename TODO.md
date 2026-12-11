@@ -11,7 +11,7 @@
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
 - [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
-- [ ] System Verilog 2023 (Neovim IDE) - [https://github.com/MikePopoloski/slang](https://github.com/MikePopoloski/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
+- [ ] System Verilog 2023 (Neovim IDE) - integrate SystemVerilog files simulator, including `yosys-0.67-3.20260713git22c15a7.fc45.x86_64`, MIT-like license.
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
@@ -36,6 +36,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] System Verilog 2023 (Neovim IDE) - [https://github.com/MikePopoloski/slang](https://github.com/MikePopoloski/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
 - [x] Clangd C files (Neovim IDE additional language use case)
 - [x] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
 - [x] ZLS (Zig Language Server) sysroot isolated compilation
