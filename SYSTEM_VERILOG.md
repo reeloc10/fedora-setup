@@ -22,3 +22,25 @@ bwrap \
 
 ## .slang configuration example
 [.slang/server.json](https://github.com/reeloc10/fedora-setup/blob/main/sv/.slang/server.json)
+
+## nvim health status
+> [!TIP]
+> While an sv file is opened, `:checkhealth vim.lsp` provides summary of LSP status.
+
+Possible warnings:
+
+1. File Watcher
+```txt
+vim.lsp: File Watcher
+- File watch backend: libuv-watchdirs
+- WARNING libuv-watchdirs has known performance issues. Consider installing inotify-tools.
+```
+- May matter for larger repositories where external build scripts or tools modify watched files on disk.
+- `inotifywait` is provided by `inotify-tools-4.25.9.0-2.fc45.x86_64`, GPL licensed.
+- May be reviewed using sysroot capability:
+```bash
+env \
+  SYSROOT="/var/tmp/isolation/sysroot" \
+  PACKAGES="/var/tmp/isolation/packages" \
+  zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh inotify-tools-4.25.9.0-2.fc45.x86_64
+```
