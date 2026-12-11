@@ -184,3 +184,101 @@ bwrap \
   --setenv PATH /sysroot/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
   /build/bin/slang --lint-only -I /src /src/counter_tb.sv
+
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --bind /var/tmp/isolation/clones/slang_server_build /build_ls \
+  --ro-bind /var/tmp/isolation/clones/slang-server /src_ls \
+  --ro-bind /var/tmp/isolation/clones/AndrewNolte-slang /src_ls/external/slang \
+  --ro-bind /var/tmp/isolation/clones/reflect-cpp /src_ls/external/reflect-cpp \
+  --ro-bind /var/tmp/isolation/clones/compile-time-regular-expressions /src_ls/external/ctre \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind /bin /bin \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /var/tmp/isolation/sysroot/usr/include /usr/include \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
+  /sysroot/usr/bin/cmake -G Ninja \
+  -B /build_ls -S /src_ls \
+  -DCMAKE_SYSROOT=/sysroot \
+  -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH=/sysroot/usr \
+  -DCMAKE_FIND_ROOT_PATH=/sysroot \
+  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+  -DSLANG_INCLUDE_TOOLS=ON \
+  -DSLANG_INCLUDE_TESTS=OFF \
+  -DSLANG_INCLUDE_DOCS=OFF \
+  -DSLANG_INCLUDE_PYLIB=OFF \
+  -DSLANG_INCLUDE_EXAMPLES=OFF \
+  -DSLANG_USE_MIMALLOC=OFF \
+  -DSLANG_USE_SYSTEM_FMT=ON -DSLANG_SERVER_USE_SYSTEM_FMT=ON\
+  -DSLANG_USE_SYSTEM_BOOST=ON \
+  -DSLANG_USE_SYSTEM_TOMLPLUSPLUS=ON \
+  -DSLANG_SERVER_INCLUDE_TESTS=OFF
+
+# 2. Build the slang_server binary
+bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --bind /var/tmp/isolation/clones/slang_server_build /build_ls \
+  --ro-bind /var/tmp/isolation/clones/slang-server /src_ls \
+  --ro-bind /var/tmp/isolation/clones/AndrewNolte-slang /src_ls/external/slang \
+  --ro-bind /var/tmp/isolation/clones/reflect-cpp /src_ls/external/reflect-cpp \
+  --ro-bind /var/tmp/isolation/clones/compile-time-regular-expressions /src_ls/external/ctre \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind /bin /bin \
+  --ro-bind /usr/lib /usr/lib \
+  --ro-bind /usr/lib/clang /sysroot/usr/lib/clang \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /var/tmp/isolation/sysroot/usr/include /usr/include \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
+  /sysroot/usr/bin/ninja-build -C /build_ls -j2 slang_server
+
+python3 /dev/shm/clones/nvim-tiny-ide/slang_server_json_test.py | bwrap \
+  --unshare-all \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /var/tmp/isolation/clones/slang_server_build /build_ls \
+  --ro-bind /usr/bin /usr/bin \
+  --ro-bind /bin /bin \
+  --ro-bind /usr/lib64 /usr/lib64 \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /var/tmp/isolation/sysroot/usr/include /usr/include \
+  --clearenv \
+  --setenv PATH /sysroot/usr/bin:/bin \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
+  /build_ls/bin/slang-server
+
+# git clone https://github.com/MikePopoloski/slang
+# git clone https://github.com/AndrewNolte/slang.git AndrewNolte-slang
+# git clone https://github.com/hudson-trading/slang-server
+# git clone https://github.com/getml/reflect-cpp.git
+# git clone https://github.com/hanickadot/compile-time-regular-expressions.git
+
+# slang-server (tags/v0.3.1)
+# slang (release/12.2)
+# compile-time-regular-expressions (tags/v3.11.0)
+# reflect-cpp (tags/v0.27.1)
+
+# /var/tmp/isolation/clones/slang-server (tags/v0.3.1)% git ls-tree v0.3.1 external/slang external/reflect-cpp external/ctre
+# 160000 commit 6225211806c48230e5d17a1e555ef69e7325051c	external/ctre
+# 160000 commit a26047a4d3bdbd5cf6b65995cbc5e7862e241c57	external/reflect-cpp
+# 160000 commit 151a801ceaf6faf23d79a42d210ff67e50eb4660	external/slang
