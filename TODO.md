@@ -11,6 +11,7 @@
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
 - [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
+- [ ] System Verilog 2023 (Neovim IDE) - [https://github.com/MikePopoloski/slang](https://github.com/MikePopoloski/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
@@ -65,7 +66,7 @@
 - [x] Optimize tree-sitter node queries for faster python parsing
 
 ## On Hold
-
+- [ ] Evaluating [verible](https://github.com/chipsalliance/verible.git) - Apache 2.0 license, yet built using Bazel which I could not adjust to Fedora
 - [ ] Evaluating llama.cpp compilation with Vulkan API
   ```bash
   dnf install clang cmake ninja-build glslc spirv-headers-devel vulkan-loader-devel vulkan-tools --setopt install_weak_deps=0 --downloadonly
