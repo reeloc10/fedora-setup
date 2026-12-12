@@ -44,6 +44,12 @@ rpm --checksig *.rpm
 # Expected: <package>.fc45.x86_64.rpm: digests signatures OK
 ```
 
+> [!TIP]
+> Automated script for install (review before using):
+  ```bash
+  dnf --setopt=install_weak_deps=False install --downloadonly --assumeno alex4 | python3 /dev/shm/clones/fedora-setup/parse_dnf_install_reqs.py > games/alex4.zsh
+  ```
+
 ## 3. Sysroot Isolation vs. Traditional Containers
 
 | Feature / Dimension | Sysroot + Bubblewrap (`bwrap`) | Traditional Containers (Docker / Podman / LXC) |
