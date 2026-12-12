@@ -14,6 +14,7 @@ def parse_dnf_packages(text: str) -> list[str]:
         r"^(Transaction Summary|Upgrading|Reinstalling|Downgrading|Removing|Skipping|Nothing to do):"
     )
     pkg_re = re.compile(r"^(\S+)\s+(\S+)\s+(\S+)\s+\S+\s+\S+")
+    epoch_re = re.compile(r"^[^:]+:")
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -29,8 +30,8 @@ def parse_dnf_packages(text: str) -> list[str]:
             match = pkg_re.match(line)
             if match:
                 name, arch, ver = match.groups()
-                # Strip leading "0:" epoch if present; keep non-zero epochs if any
-                ver = ver.removeprefix("0:")
+                # Strip any leading epoch prefix (e.g. "0:", "1:")
+                ver = epoch_re.sub("", ver)
                 packages.append(f"{name}-{ver}.{arch}")
 
     return packages
