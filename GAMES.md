@@ -103,3 +103,10 @@ bwrap \
   --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   0ad
 ```
+
+## CardManager
+
+> [!NOTE]
+> Network play waived.
+
+- `CardManager` (`3-38.fc45.noarch`) may be a collectible card game client from the network.
