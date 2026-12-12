@@ -170,7 +170,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   critter
@@ -240,7 +239,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   cdogs-sdl
@@ -312,7 +310,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   kobodl -nofullscreen -files "$HOME/kobo" -scores "$HOME/kobo/scores" -width 960 -height 720
@@ -381,7 +378,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   Maelstrom  --windowed --geometry 960x720
@@ -450,7 +446,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   Ri_li
@@ -516,7 +511,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   alex4
 ```
 
@@ -583,16 +577,16 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   alienarena +set vid_fullscreen 0 +set gl_mode -1 +set vid_width 960 +set vid_height 720
 ```
 
 ## Alienblaster
 
 - Nice aerial shoot-'em-up 2D game, GPL licensed.
+- Short campaign mode.
 
-> [!WARNING]
-> Game may crash (`SIGABRT`) with a `libstdc++` out-of-bounds assertion (including when toggling windowed mode via undocumented `F5`). Consider staying in full screen mode and using `alt-tab` to switch windows.
+> [!TIP]
+> Toggling windowed mode via undocumented `F5` or `alt-tab` to switch windows. Even not in full screen mode, one may need `alt-tab` to focus other windows.
 
 Controls:
 - Arrows to move, Left Ctrl / Shift / Alt for weapons
@@ -662,6 +656,5 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   alienblaster
 ```
