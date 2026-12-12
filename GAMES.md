@@ -179,7 +179,11 @@ bwrap \
 ## Cdogs
 
 > [!WARNING]
-> Waived in this sandbox setup - `cdogs-sdl` (`0.7.3-20.fc45.x86_64`) launches with `SDL2_image`, `SDL2_mixer`, and `enet` bound to `/var/tmp/isolation/output/cdogs`, loads `campaign/dogfight` with local player `UID(0)`, and has basic retro 2D graphics, but attempts LAN/server discovery (`TryScanHost(): Failed to scan for server`) without explicit network/local-only approval inside the isolated network namespace.
+> **May try to join network without explicit permission** - hence running in isolated environment keeps it confined. `cdogs-sdl` (`0.7.3-20.fc45.x86_64`) launches with `SDL2_image`, `SDL2_mixer`, and `enet` bound to `/var/tmp/isolation/output/cdogs`, loads `campaign/dogfight` with local player `UID(0)`, and has basic retro 2D graphics, but attempts LAN/server discovery (`TryScanHost(): Failed to scan for server`) without explicit network/local-only approval inside the isolated network namespace.
+> Retro 2D shoot-'em-up roughlike game
+
+> [!TIP]
+> Keyboard: arrow keys to move, `x/s/z` for weapons
 
 ```bash
 mkdir /var/tmp/isolation/sysroot/usr/share/X11
@@ -240,4 +244,76 @@ bwrap \
   --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
   --setenv SDL_MOUSE_RELATIVE "0" \
   cdogs-sdl
+```
+
+## KoboDeluxe
+
+> [!NOTE]
+> Seems to be GPLv2 license (`COPYING` in `KoboDeluxe`), retro 2D shoot-'em-up spaceship arcade game.
+
+> [!TIP]
+> `mkdir -p /var/tmp/isolation/output/kobodl/kobo/scores` to avoid **failure to save player profile**
+
+Controls:
+- Arrow keys to move, Ctrl to fire
+
+```bash
+mkdir /var/tmp/isolation/sysroot/usr/share/X11
+mkdir /var/tmp/isolation/sysroot/usr/share/xkeyboard-config-2
+mkdir /var/tmp/isolation/sysroot/usr/share/glvnd
+mkdir /var/tmp/isolation/sysroot/usr/share/drirc.d
+mkdir /var/tmp/isolation/sysroot/usr/share/mime
+mkdir /var/tmp/isolation/sysroot/usr/share/glycin-loaders
+mkdir /var/tmp/isolation/sysroot/usr/share/pipewire
+mkdir -p /var/tmp/isolation/output/kobodl/kobo/scores
+
+bwrap \
+  --unshare-all \
+  --die-with-parent \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /run \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /run/systemd/resolve /run/systemd/resolve \
+  --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /usr /usr \
+  --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
+  --ro-bind /usr/share/X11 /usr/share/X11 \
+  --ro-bind /usr/share/xkeyboard-config-2 /usr/share/xkeyboard-config-2 \
+  --ro-bind /usr/share/glvnd /usr/share/glvnd \
+  --ro-bind /usr/share/drirc.d /usr/share/drirc.d \
+  --ro-bind /usr/share/mime /usr/share/mime \
+  --ro-bind /usr/share/glycin-loaders /usr/share/glycin-loaders \
+  --ro-bind /usr/share/pipewire /usr/share/pipewire \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /etc /etc \
+  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --bind /var/tmp/isolation/output/kobodl "$HOME" \
+  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
+  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --ro-bind "$XDG_RUNTIME_DIR/pulse" "$XDG_RUNTIME_DIR/pulse" \
+  --ro-bind "$XDG_RUNTIME_DIR/bus" "$XDG_RUNTIME_DIR/bus" \
+  --clearenv \
+  --setenv HOME "$HOME" \
+  --setenv USER "$USER" \
+  --setenv PATH /usr/bin:/bin:/sysroot/usr/bin \
+  --setenv LD_LIBRARY_PATH "/sysroot/usr/lib64" \
+  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
+  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv DBUS_SESSION_BUS_ADDRESS "$DBUS_SESSION_BUS_ADDRESS" \
+  --setenv PIPEWIRE_REMOTE "pipewire-0" \
+  --setenv PULSE_SERVER "unix:$XDG_RUNTIME_DIR/pulse/native" \
+  --setenv DISPLAY "$DISPLAY" \
+  --setenv XAUTHORITY "$HOME/.Xauthority" \
+  --setenv GDK_BACKEND wayland \
+  --setenv QT_QPA_PLATFORM wayland \
+  --setenv LIBGL_ALWAYS_SOFTWARE "1" \
+  --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
+  --setenv GSK_RENDERER "gl" \
+  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
+  --setenv SDL_VIDEO_X11_DGAMOUSE "0" \
+  --setenv SDL_MOUSE_RELATIVE "0" \
+  kobodl -nofullscreen -files "$HOME/kobo" -scores "$HOME/kobo/scores" -width 960 -height 720
 ```
