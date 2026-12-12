@@ -42,3 +42,64 @@ bwrap \
   --setenv PYTHONPATH "/sysroot/usr/lib/python3.15/site-packages:/sysroot/usr/lib64/python3.15/site-packages:/sysroot/usr/lib/python3/site-packages" \
   quake3-demo
 ```
+
+## 0ad
+
+> [!NOTE]
+> Playable with lowered graphics settings - `pyrogenesis` (`0.28.0`) runs inside the isolated `bwrap` sandbox without `--share-net` by loading `libmozjs-128.so.0` from `/sysroot/usr/lib64`, mounting `/sysroot/usr/share/0ad` over `/usr/share/0ad` alongside host `/usr/share` data (`X11`, `xkeyboard-config-2`, `glvnd`, `drirc.d`, `mime`, `glycin-loaders`), and forcing software GL via `llvmpipe`. Fullscreen mode grabs input (`Alt+Tab` switches windows).
+
+```bash
+mkdir /var/tmp/isolation/sysroot/usr/share/X11
+mkdir /var/tmp/isolation/sysroot/usr/share/xkeyboard-config-2
+mkdir /var/tmp/isolation/sysroot/usr/share/glvnd
+mkdir /var/tmp/isolation/sysroot/usr/share/drirc.d
+mkdir /var/tmp/isolation/sysroot/usr/share/mime
+mkdir /var/tmp/isolation/sysroot/usr/share/glycin-loaders
+
+bwrap \
+  --unshare-all \
+  --die-with-parent \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /run \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /run/systemd/resolve /run/systemd/resolve \
+  --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /usr /usr \
+  --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
+  --ro-bind /usr/share/X11 /usr/share/X11 \
+  --ro-bind /usr/share/xkeyboard-config-2 /usr/share/xkeyboard-config-2 \
+  --ro-bind /usr/share/glvnd /usr/share/glvnd \
+  --ro-bind /usr/share/drirc.d /usr/share/drirc.d \
+  --ro-bind /usr/share/mime /usr/share/mime \
+  --ro-bind /usr/share/glycin-loaders /usr/share/glycin-loaders \
+  --ro-bind /lib64 /lib64 \
+  --ro-bind /etc /etc \
+  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --bind /var/tmp/obs-sandbox/output "$HOME" \
+  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
+  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --ro-bind "$XDG_RUNTIME_DIR/pulse" "$XDG_RUNTIME_DIR/pulse" \
+  --ro-bind "$XDG_RUNTIME_DIR/bus" "$XDG_RUNTIME_DIR/bus" \
+  --clearenv \
+  --setenv HOME "$HOME" \
+  --setenv USER "$USER" \
+  --setenv PATH /usr/bin:/bin:/sysroot/usr/bin \
+  --setenv LD_LIBRARY_PATH "/sysroot/usr/lib64" \
+  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
+  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv DBUS_SESSION_BUS_ADDRESS "$DBUS_SESSION_BUS_ADDRESS" \
+  --setenv PIPEWIRE_REMOTE "pipewire-0" \
+  --setenv PULSE_SERVER "unix:$XDG_RUNTIME_DIR/pulse/native" \
+  --setenv DISPLAY "$DISPLAY" \
+  --setenv XAUTHORITY "$HOME/.Xauthority" \
+  --setenv GDK_BACKEND wayland \
+  --setenv QT_QPA_PLATFORM wayland \
+  --setenv LIBGL_ALWAYS_SOFTWARE "1" \
+  --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
+  --setenv GSK_RENDERER "gl" \
+  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
+  0ad
+```
