@@ -100,7 +100,6 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  --setenv GDK_PIXBUF_MODULE_FILE "/usr/lib64/gdk-pixbuf-2.0/2.10.0/loaders.cache" \
   0ad
 ```
 
