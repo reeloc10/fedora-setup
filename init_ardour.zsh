@@ -54,4 +54,4 @@ bwrap \
   --setenv GDK_BACKEND wayland \
   --setenv GSK_RENDERER gl \
   --setenv LV2_PATH "/usr/lib64/lv2:/lv2:/sysroot/usr/lib64/lv2" \
-  /usr/bin/ardour9 -d
+  /usr/bin/ardour9 -d --sync
