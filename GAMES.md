@@ -48,13 +48,18 @@ bwrap \
 > [!NOTE]
 > Playable with lowered graphics settings - `pyrogenesis` (`0.28.0`) runs inside the isolated `bwrap` sandbox without `--share-net` by loading `libmozjs-128.so.0` from `/sysroot/usr/lib64`, mounting `/sysroot/usr/share/0ad` over `/usr/share/0ad` alongside host `/usr/share` data (`X11`, `xkeyboard-config-2`, `glvnd`, `drirc.d`, `mime`, `glycin-loaders`), and forcing software GL via `llvmpipe`. Fullscreen mode grabs input (`Alt+Tab` switches windows).
 
+> [!NOTE]
+> Playable map found in matches section
+
 ```bash
+# If missing:
 mkdir /var/tmp/isolation/sysroot/usr/share/X11
 mkdir /var/tmp/isolation/sysroot/usr/share/xkeyboard-config-2
 mkdir /var/tmp/isolation/sysroot/usr/share/glvnd
 mkdir /var/tmp/isolation/sysroot/usr/share/drirc.d
 mkdir /var/tmp/isolation/sysroot/usr/share/mime
 mkdir /var/tmp/isolation/sysroot/usr/share/glycin-loaders
+mkdir /var/tmp/isolation/sysroot/usr/share/pipewire
 
 bwrap \
   --unshare-all \
@@ -73,6 +78,7 @@ bwrap \
   --ro-bind /usr/share/glvnd /usr/share/glvnd \
   --ro-bind /usr/share/drirc.d /usr/share/drirc.d \
   --ro-bind /usr/share/mime /usr/share/mime \
+  --ro-bind /usr/share/pipewire /usr/share/pipewire \
   --ro-bind /usr/share/glycin-loaders /usr/share/glycin-loaders \
   --ro-bind /lib64 /lib64 \
   --ro-bind /etc /etc \
@@ -100,7 +106,7 @@ bwrap \
   --setenv LIBGL_ALWAYS_SOFTWARE "1" \
   --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
   --setenv GSK_RENDERER "gl" \
-  0ad
+  0ad -conf=windowed:true -xres=960 -yres=720
 ```
 
 ## CardManager
