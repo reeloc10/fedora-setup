@@ -113,6 +113,21 @@ dnf --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_we
 - Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64` **only if weak dependencies are included**
 - Remove **fdk-aac / openh264** non-free packages
 
+```bash
+PACKAGES="/var/tmp/isolation/packages"
+SYSROOT="/var/tmp/isolation/sysroot"
+
+cd "$PACKAGES"
+rpm --root="$SYSROOT" --checksig "steam-1.0.0.87-4.fc45.x86_64.rpm"
+# /var/tmp/isolation/packages/steam-1.0.0.87-4.fc45.x86_64.rpm: digests signatures OK
+
+rpm2cpio steam-1.0.0.87-4.fc45.x86_64.rpm  | cpio -idmuv -D "$SYSROOT"
+
+# Removed additional packages for my setup:
+# geoclue2 avahi-glib avahi-libs cups-libs cups-filesystem ModemManager-glib from `/dev/shm/clones/fedora-setup/games/steam.zsh`
+zsh /dev/shm/clones/fedora-setup/games/steam.zsh
+```
+
 > [!WARNING]
 > Steam generates Breakpad minidumps (`.dmp`) and uploads them to Steam servers when network access is enabled (`--share-net`), even if server responses note them as discarded. Keep sensitive data out of the sandbox, use `--tmpfs /tmp` so dumps do not persist across runs, and avoid binding a host path to `/tmp` unless actively debugging crashes.
 
