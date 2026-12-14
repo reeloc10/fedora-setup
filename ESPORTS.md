@@ -110,7 +110,7 @@ zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh | /dev/shm/clones/fedo
 ```bash
 dnf --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_weak_deps=False download steam
 ```
-- Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64`
+- Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64` **only if weak dependencies are included**
 - Remove **fdk-aac / openh264** non-free packages
 
 > [!WARNING]
