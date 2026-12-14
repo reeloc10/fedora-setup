@@ -77,7 +77,41 @@
 
 Enable rpmfusion-nonfree to download steam rpm, and then create a union of repos data from the sysroot and main system to get dependencies list and later auto download them using init_common_extractor.zsh
 
-TODO: add more details for sysroot extraction.
+```bash
+PACKAGES="/var/tmp/isolation/packages"
+SYSROOT="/var/tmp/isolation/sysroot"
+TEMP="/dev/shm/temp"
+RPM_FILE="rpmfusion-nonfree-release-45.noarch.rpm"
+
+mkdir -p "$PACKAGES" "$TEMP" "$SYSROOT"
+cd "$PACKAGES"
+
+env PYTHONPATH=/dev/shm/clones/urllib-inspector/ \
+  python3 /dev/shm/clones/urllib-inspector/urllib_inspector.py \
+  "https://download1.rpmfusion.org/nonfree/fedora/${RPM_FILE}" > "$RPM_FILE"
+
+rpm2cpio "$RPM_FILE" | cpio -idmuv -D "$TEMP"
+rpm --root="$SYSROOT" --import "$TEMP/usr/share/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45"
+rpm --root="$SYSROOT" --checksig "$PACKAGES/$RPM_FILE"
+rpm2cpio "$RPM_FILE" | cpio -idmuv -D "$SYSROOT"
+```
+
+- Prepare unified repo data and requirements download:
+
+```bash
+zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh
+
+# Pass it to parse_dnf_install_reqs.py:
+zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh | /dev/shm/clones/fedora-setup/parse_dnf_install_reqs.py
+```
+
+> [!IMPORTANT]
+> Several adjustments are required: install steam manually from rpmfusion-nonfree repository installed to sysroot, remove nonfree packages from requirements, and replace vvdec versions:
+```bash
+dnf --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_weak_deps=False download steam
+```
+- Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64`
+- Remove **fdk-aac / openh264** non-free packages
 
 > [!WARNING]
 > Steam generates Breakpad minidumps (`.dmp`) and uploads them to Steam servers when network access is enabled (`--share-net`), even if server responses note them as discarded. Keep sensitive data out of the sandbox, use `--tmpfs /tmp` so dumps do not persist across runs, and avoid binding a host path to `/tmp` unless actively debugging crashes.
