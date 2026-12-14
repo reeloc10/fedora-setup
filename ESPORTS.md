@@ -75,8 +75,136 @@
 
 ### How to Install (Bubblewrap/Sysroot)
 
-TODO
+Enable rpmfusion-nonfree to download steam rpm, and then create a union of repos data from the sysroot and main system to get dependencies list and later auto download them using init_common_extractor.zsh
 
-### Testing
+TODO: add more details for sysroot extraction.
 
-TODO
+> [!WARNING]
+> Steam generates Breakpad minidumps (`.dmp`) and uploads them to Steam servers when network access is enabled (`--share-net`), even if server responses note them as discarded. Keep sensitive data out of the sandbox, use `--tmpfs /tmp` so dumps do not persist across runs, and avoid binding a host path to `/tmp` unless actively debugging crashes.
+
+Steam bwrap invocation:
+```bash
+mkdir /var/tmp/isolation/sysroot/usr/share/X11
+mkdir /var/tmp/isolation/sysroot/usr/share/xkeyboard-config-2
+mkdir /var/tmp/isolation/sysroot/usr/share/glvnd
+mkdir /var/tmp/isolation/sysroot/usr/share/drirc.d
+mkdir /var/tmp/isolation/sysroot/usr/share/mime
+mkdir /var/tmp/isolation/sysroot/usr/share/glycin-loaders
+mkdir /var/tmp/isolation/sysroot/usr/share/pipewire
+mkdir -p /var/tmp/isolation/output/steam/home
+
+bwrap \
+  --unshare-all \
+  --share-net \
+  --die-with-parent \
+  --symlink usr/bin /bin \
+  --symlink usr/sbin /sbin \
+  --symlink usr/lib /lib \
+  --symlink usr/lib64 /lib64 \
+  --dev /dev \
+  --dev-bind /dev/dri /dev/dri \
+  --proc /proc \
+  --tmpfs /tmp \
+  --tmpfs /run \
+  --ro-bind /var/tmp/isolation/sysroot /sysroot \
+  --ro-bind /run/systemd/resolve /run/systemd/resolve \
+  --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /sys /sys \
+  --ro-bind /usr /usr \
+  --ro-bind /var/tmp/isolation/sysroot/usr/lib /usr/lib \
+  --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
+  --ro-bind /usr/share/X11 /usr/share/X11 \
+  --ro-bind /usr/share/xkeyboard-config-2 /usr/share/xkeyboard-config-2 \
+  --ro-bind /usr/share/glvnd /usr/share/glvnd \
+  --ro-bind /usr/share/drirc.d /usr/share/drirc.d \
+  --ro-bind /usr/share/mime /usr/share/mime \
+  --ro-bind /usr/share/glycin-loaders /usr/share/glycin-loaders \
+  --ro-bind /usr/share/pipewire /usr/share/pipewire \
+  --ro-bind /etc /etc \
+  --ro-bind /usr/lib/locale /usr/lib/locale \
+  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --bind /var/tmp/isolation/output/steam/home "$HOME" \
+  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
+  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --ro-bind "$XDG_RUNTIME_DIR/pulse" "$XDG_RUNTIME_DIR/pulse" \
+  --ro-bind "$XDG_RUNTIME_DIR/bus" "$XDG_RUNTIME_DIR/bus" \
+  --clearenv \
+  --setenv HOME "$HOME" \
+  --setenv USER "$USER" \
+  --setenv PATH /usr/bin:/bin:/sysroot/usr/bin \
+  --setenv LD_LIBRARY_PATH "/sysroot/usr/lib64:/sysroot/usr/lib:/sysroot/lib:/sysroot/lib64:/usr/lib" \
+  --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
+  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
+  --setenv DBUS_SESSION_BUS_ADDRESS "$DBUS_SESSION_BUS_ADDRESS" \
+  --setenv PIPEWIRE_REMOTE "pipewire-0" \
+  --setenv PULSE_SERVER "unix:$XDG_RUNTIME_DIR/pulse/native" \
+  --setenv DISPLAY "$DISPLAY" \
+  --setenv XAUTHORITY "$HOME/.Xauthority" \
+  --setenv GDK_BACKEND wayland \
+  --setenv LIBGL_ALWAYS_SOFTWARE "1" \
+  --setenv MESA_LOADER_DRIVER_OVERRIDE "llvmpipe" \
+  --setenv GSK_RENDERER "gl" \
+  --setenv LIBVA_DRIVER_NAME "none" \
+  --setenv LANG "en_US.UTF-8" \
+  --setenv LC_ALL "en_US.UTF-8" \
+  --setenv GTK_MODULES "" \
+  bash /sysroot/usr/lib/steam/bin_steam.sh
+```
+
+## Files vs. Folders on Bind Targets
+
+When building minimal `bubblewrap` (`bwrap`) sysroots and bind-mounting subpaths, pre-create destination targets so their node type (regular file vs. directory) matches what you are binding:
+
+> [!TIP]
+> **Rule of thumb:** **`touch` for files, `mkdir -p` for folders.**
+
+### Why Target Type Matters
+
+* `bwrap` creates missing **parent directories** automatically when mounting a target path, but the **final (leaf) mount target** itself must already exist and match the source type.
+* Binding a **directory** (`--bind` or `--ro-bind`) onto a non-existent leaf path fails if a file is expected or if an intermediate component is not a directory.
+* Binding a **regular file** (such as an auth file, config file, or socket) onto a non-existent leaf path or onto a directory fails unless a regular file exists at the destination.
+* Symlinks along a target path can introduce unexpected resolution behavior; verify destination paths are real files or directories rather than accidental symlinks.
+
+### Pre-Creation Pattern Before `bwrap`
+
+```bash
+# Folders / directories -> mkdir -p
+mkdir -p /var/tmp/isolation/output/steam/run/host/usr
+mkdir -p /var/tmp/isolation/sysroot/usr/share/pipewire
+# Files (when a source file is bound to a specific path) -> touch
+touch /var/tmp/isolation/sysroot/lib/libgcc_s.so.1
+```
+
+### Quick Verification Checklist
+
+Before file creation:
+* Running `bwrap` before creating the target file fails because the mount target is missing or cannot be created on a read-only mount.
+
+After file creation:
+* `ls -alh --color=auto <target>` shows the regular file or directory at the destination.
+* Running `bwrap` succeeds and exposes the bound path inside the namespace.
+
+### Halls of Torment (Prelude)
+
+Download from Steam.
+
+On a CPU-only system, only 852x480 is available to allow minimal FPS.
+
+Free demo available for `Steam OS + Linux`
+
+```bash
+ls -alh --color=auto "/var/tmp/isolation/output/steam/home/.local/share/Steam/steamapps/common/Halls of Torment Prelude"
+```
+
+```text
+total 1.4G
+1.3G Dec 14 10:57 HallsOfTorment_Demo.pck
+ 134 Dec 14 10:57 HallsOfTorment_Demo.sh
+ 71M Dec 14 10:57 HallsOfTorment_Demo.x86_64
+375K Dec 14 10:56 libsteam_api.so
+   7 Dec 14 10:56 steam_appid.txt
+```
+
+> [!NOTE]
+> Directories named `ubuntu12_32` and `ubuntu12_64` under Steam's data path are normal on Fedora. They come from Valve's `scout` Steam Linux Runtime (originally built around Ubuntu 12.04) and stay contained inside the sandboxed `$HOME` bind (`/var/tmp/isolation/output/steam/home`).
