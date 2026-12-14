@@ -5,7 +5,7 @@
 env \
   SYSROOT="/var/tmp/isolation/sysroot" \
   PACKAGES="/var/tmp/isolation/packages" \
-  zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh \
+  zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh \
     ModemManager-glib-1.24.2-5.fc45.x86_64 \
     NetworkManager-libnm-1.58.1-3.fc45.i686 \
     NetworkManager-libnm-1.58.1-3.fc45.x86_64 \

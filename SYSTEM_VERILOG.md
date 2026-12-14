@@ -42,7 +42,7 @@ vim.lsp: File Watcher
 env \
   SYSROOT="/var/tmp/isolation/sysroot" \
   PACKAGES="/var/tmp/isolation/packages" \
-  zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh inotify-tools-4.25.9.0-2.fc45.x86_64
+  zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh inotify-tools-4.25.9.0-2.fc45.x86_64
 ```
 
 ## slang-server.nvim integration

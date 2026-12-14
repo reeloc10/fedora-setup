@@ -57,7 +57,7 @@ def main() -> int:
         f"env \\\n"
         f'  SYSROOT="/var/tmp/isolation/sysroot" \\\n'
         f'  PACKAGES="/var/tmp/isolation/packages" \\\n'
-        f"  zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh \\\n"
+        f"  zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh \\\n"
         f"{pkg_block}\n"
     )
 
