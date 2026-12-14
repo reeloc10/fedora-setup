@@ -67,9 +67,11 @@ for F in "${reqs[@]}"; do
   fi
   if (( ${#matches[@]} > 1 )); then
     echo "Multiple RPMs matched ${PACKAGES}/${F}*.rpm: ${matches[*]}" >&2
-    exit 1
+    if [[ "${IGNORE_DUPS:-}" != "true" && "${IGNORE_DUPS:-}" != "True" ]]; then
+      exit 1
+    fi
   fi
-  target_rpms+=("${matches[1]}")
+  target_rpms+=("${matches[@]}")
 done
 
 # 3. Extract the RPMs into SYSROOT
