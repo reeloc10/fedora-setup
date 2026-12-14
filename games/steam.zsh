@@ -6,7 +6,6 @@ env \
   SYSROOT="/var/tmp/isolation/sysroot" \
   PACKAGES="/var/tmp/isolation/packages" \
   zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh \
-    ModemManager-glib-1.24.2-5.fc45.x86_64 \
     NetworkManager-libnm-1.58.1-3.fc45.i686 \
     NetworkManager-libnm-1.58.1-3.fc45.x86_64 \
     SDL3-3.4.22-1.fc45.i686 \
@@ -27,10 +26,6 @@ env \
     atk-2.62.2-1.fc45.i686 \
     atk-2.62.2-1.fc45.x86_64 \
     audit-libs-4.2.2-2.fc45.x86_64 \
-    avahi-glib-0.9~rc2-9.fc45.i686 \
-    avahi-glib-0.9~rc2-9.fc45.x86_64 \
-    avahi-libs-0.9~rc2-9.fc45.i686 \
-    avahi-libs-0.9~rc2-9.fc45.x86_64 \
     bash-5.3.15-2.fc45.x86_64 \
     bluez-libs-5.88-1.fc45.i686 \
     bluez-libs-5.88-1.fc45.x86_64 \
@@ -48,9 +43,6 @@ env \
     coreutils-9.11-6.fc45.x86_64 \
     coreutils-common-9.11-6.fc45.x86_64 \
     crypto-policies-20260713-2.gitc42da77.fc45.noarch \
-    cups-filesystem-2.4.20-1.fc45.noarch \
-    cups-libs-2.4.20-1.fc45.i686 \
-    cups-libs-2.4.20-1.fc45.x86_64 \
     cyrus-sasl-lib-2.1.28-37.fc45.i686 \
     cyrus-sasl-lib-2.1.28-37.fc45.x86_64 \
     dbus-1.16.6-1.fc45.x86_64 \
@@ -94,7 +86,6 @@ env \
     gdbm-libs-1.23-12.fc45.x86_64 \
     gdk-pixbuf2-2.44.8-3.fc45.i686 \
     gdk-pixbuf2-2.44.8-3.fc45.x86_64 \
-    geoclue2-2.8.2-2.fc45.x86_64 \
     glib-networking-2.90.1-1.fc45.i686 \
     glib-networking-2.90.1-1.fc45.x86_64 \
     glib2-2.90.2-1.fc45.i686 \
