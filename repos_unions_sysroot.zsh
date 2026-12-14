@@ -15,6 +15,7 @@ for label in host sysroot; do
   done
 done
 
-dnf --installroot=/var/tmp/isolation/sysroot --releasever=45 \
+dnf --setopt=install_weak_deps=False \
+  --installroot=/var/tmp/isolation/sysroot --releasever=45 \
   --setopt=reposdir="$repo_union" \
   install --downloadonly --assumeno steam
