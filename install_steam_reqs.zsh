@@ -6,7 +6,6 @@ env \
   SYSROOT="/var/tmp/isolation/sysroot" \
   PACKAGES="/var/tmp/isolation/packages" \
   zsh /dev/shm/clones/fedora-setup/init_common_extrator.zsh \
-    steam-1.0.0.87-4.fc45.x86_64 \
     ModemManager-glib-1.24.2-5.fc45.x86_64 \
     NetworkManager-libnm-1.58.1-3.fc45.i686 \
     NetworkManager-libnm-1.58.1-3.fc45.x86_64 \
@@ -66,8 +65,6 @@ env \
     elfutils-libelf-0.197-1.fc45.x86_64 \
     expat-2.11.0-1.fc45.i686 \
     expat-2.11.0-1.fc45.x86_64 \
-    fdk-aac-3.0.0-1.fc45.i686 \
-    fdk-aac-3.0.0-1.fc45.x86_64 \
     fedora-gpg-keys-45-1.noarch \
     fedora-release-45-14.noarch \
     fedora-release-common-45-14.noarch \
@@ -406,7 +403,6 @@ env \
     nss-util-3.135.0-1.fc45.x86_64 \
     openal-soft-1.24.2-10.fc45.i686 \
     openal-soft-1.24.2-10.fc45.x86_64 \
-    openh264-2.6.0-3.fc45.x86_64 \
     openjpeg-2.5.4-5.fc45.i686 \
     openjpeg-2.5.4-5.fc45.x86_64 \
     openldap-2.6.16-1.fc45.i686 \
