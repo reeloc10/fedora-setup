@@ -86,11 +86,22 @@ To set Graphics and Sound in game:
 - **Footprint & Hardware:** ~22–95 GB native Linux Vulkan 3D vehicle combat title requiring dedicated GPU drivers; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
 - **Anti-Cheat, VM Policy & Accounts:** Uses an external launcher and BattlEye Anti-Cheat, which restricts VM sessions and carries EULA/account enforcement risks; drops may require third-party account linking.
 
-## Candidate: Combat Master: Season 5 (`AppID 2281730`) - TODO
+## Tested / Rejected: Combat Master: Season 5 (`AppID 2281730`)
 
-- **Status:** Worth testing (~2 GB download).
+- **Status:** Tested / Rejected due to CPU/software-rendering lag alongside `x264`.
 - **Platform & Specs:** Free-to-play native Linux Unity (`IL2CPP`/`Burst`) FPS (`4 GB` RAM, `OpenGL 2.1`, `2 GB` disk); no kernel anti-cheat or third-party launcher.
 - **Test Focus & Caveats:** Modern tactical setting (not WWII); verify native Linux binary vs. Proton launch, upfront video/audio menus, and CPU headroom under `llvmpipe` + `x264` across 4 pinned vCPUs.
+- Free, non-free premium additions.
+- To run in windowed mode: `-screen-fullscreen 0 -screen-width 640 -screen-height 480`. Lowest in-game resolution is `640x480`.
+
+To set Graphics and Sound in game:
+
+1. Enter a room, can be private
+2. Press `Esc`
+3. Choose Graphics or Sound
+
+- Even on the lowest settings, FPS still lags significantly on my CPU-only setup; RAM usage is fine and settings menus are responsive.
+- Shares the same developer (Alfa Bravo Inc.) and Unity (`IL2CPP`/`Burst`) engine stack as `World War Legion`.
 
 ## Rejected: Enlisted (`AppID 2051620`)
 
