@@ -7,14 +7,18 @@
 ### Active / In Progress
 
 ### Backlog / Planned
+- [ ] Functional bwrap Steam client, Realm of the Mad God Exalt, Proton, permadeath, online MMO
+- [ ] Functional bwrap Steam client, KORRIDOR, Proton, offline
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
 - [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
-- [ ] System Verilog 2023 (Neovim IDE) - integrate SystemVerilog files simulator, including `yosys-0.67-3.20260713git22c15a7.fc45.x86_64`, MIT-like license.
+- [ ] System Verilog 2023 (Neovim IDE) - integrate SystemVerilog files simulator, including `yosys-0.67-3.20260713git22c15a7.fc45.x86_64`, MIT-like license
+- [ ] Godot Game engine LSP: `godot --headless --editor`: {GDScript, Zig (`gdextension_interface.h`)}
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
+- [ ] Evaluate **Godot, O3DE, Gazebo 3D, TBD physics engine** POC on 720p and build environments. May require GPU
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
 - [ ] **espeak-ng, flite TTS demo**
 - [ ] **Ardour 9 tutorials**
@@ -36,6 +40,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] Functional bwrap Steam client, POC: Halls of Torment(Prelude), native Linux version
 - [x] System Verilog 2023 (Neovim IDE) - [MikePopoloski/slang](https://github.com/MikePopoloski/slang), [AndrewNolte/slang](https://github.com/AndrewNolte/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
 - [x] Clangd C files (Neovim IDE additional language use case)
 - [x] ZLS (Zig Language Server) (Neovim IDE additional language use case) - semantic + syntactic (over files), using ZLS
