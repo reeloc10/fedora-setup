@@ -22,4 +22,78 @@ To set Graphics and Sound in game:
 - Even in lowest settings, FPS still lagging significantly on my CPU only PC; Still, RAM usage is OK and configuration is not laggy.
 
 > [!WARNING]
-> I could not find the grphics configuration in the main window ; only after entering a room scenario.
+> Graphics configuration could not be found in main window ; found in a room scenario , after pressing `<esc>`.
+
+## Play Frontline 1942: Battles of the World War 2
+
+- Waived: additional EULA.
+
+## Play Aces High III
+
+- Waived: additional EULA.
+
+## Army Troop Remastered - Demo
+
+- only 650 MB
+
+### Failed CPU Load Test:
+
+- **Result:** Failed / rejected due to CPU and software-rendering load.
+- **Setup:** Fedora 45 (6 vCPUs, 4 vCPUs pinned, 12 GiB RAM), `llvmpipe` software rendering, and `x264` encoding.
+- **Log Check:** `content_log.txt` showed normal download/uninstall scheduler events (`result No Error`) and contained no rendering or CPU-starvation diagnostics.
+- **Failure Mode:** Real-time 3D frame rasterization on `llvmpipe` combined with `x264` encoding exceeded available pinned-vCPU headroom (or hit unstable frame pacing / broken UI rendering), making it unsuitable alongside stream encoding.
+- **Takeaway:** Skipped/uninstalled rather than forcing sustained CPU load on the VM.
+
+## Rejected: America's Army: Proving Grounds (`AppID 203290`)
+
+- **Status:** Skipped (not downloaded).
+- **Footprint & Platform:** ~10–18 GB Windows-only Unreal Engine 3 tactical shooter (requires Proton; no native Linux client).
+- **VM & Server Constraints:** Real-time 3D rendering is too heavy for `llvmpipe` + `x264` across 4 pinned vCPUs, official servers shut down in May 2022.
+
+- Setting is modern tactical rather than WWII.
+
+## Rejected: Delta Force (`AppID 2507950`)
+
+- **Status:** Skipped (not installed).
+- **Platform & Anti-Cheat:** Windows-only 3D tactical/extraction shooter; Anti-Cheat Expert (ACE) blocks standard Linux/Proton desktop execution.
+- **VM & Drops Constraints:** Modern 3D engine is unviable on `llvmpipe` + `x264` across 4 pinned vCPUs, drops require a Level Infinite Pass account, and active December 2026 drops require paid subs.
+
+## Rejected: Modern Tanks: War Tank Games (`AppID 782660`)
+
+- **Status:** Skipped (not installed).
+- **Platform & Driver Warning:** ~3 GB F2P 3D tank shooter by XDEVS LTD; Steam Linux specs warn `"MESA may not work reliably"` and require binary AMD/NVIDIA drivers (`8 GB` RAM).
+- **VM & Setup Constraints:** Real-time 3D rendering under `llvmpipe` + `x264` across 4 pinned vCPUs is unviable, uses a third-party EULA.
+
+- Has a modern setting rather than WWII.
+
+## Rejected: Battle Tanks: World War II (`AppID 782670`)
+
+- **Status:** Skipped (not installed).
+- **Platform & Driver Warning:** ~3 GB Unity URP 3D F2P multiplayer tank shooter; Steam Linux requirements explicitly warn `"MESA may not work reliably"` and require binary AMD/NVIDIA drivers.
+- **VM & Setup Constraints:** Real-time 3D URP rendering under `llvmpipe` + `x264` across 4 pinned vCPUs is unviable, and it uses third-party EULA/multiplayer backends (Nakama/Photon).
+
+## Rejected: Striker Zone: Gun Games Online (`AppID 2430370`)
+
+- **Status:** Skipped (not installed).
+- **Platform & Driver Warning:** Unity 3D F2P mobile-port PvP shooter by XDEVS LTD; Steam Linux specs explicitly warn `"MESA may not work reliably"` and call for binary AMD/NVIDIA drivers.
+- **VM & Setup Constraints:** Real-time 3D rendering on `llvmpipe` + `x264` across 4 pinned vCPUs is unviable, uses Nakama/Photon backends and custom EULA.
+
+- Has a modern setting rather than WWII.
+
+## Rejected: War Thunder (`AppID 236390`)
+
+- **Status:** Skipped (not installed).
+- **Footprint & Hardware:** ~22–95 GB native Linux Vulkan 3D vehicle combat title requiring dedicated GPU drivers; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
+- **Anti-Cheat, VM Policy & Accounts:** Uses an external launcher and BattlEye Anti-Cheat, which restricts VM sessions and carries EULA/account enforcement risks; drops may require third-party account linking.
+
+## Candidate: Combat Master: Season 5 (`AppID 2281730`) - TODO
+
+- **Status:** Worth testing (~2 GB download).
+- **Platform & Specs:** Free-to-play native Linux Unity (`IL2CPP`/`Burst`) FPS (`4 GB` RAM, `OpenGL 2.1`, `2 GB` disk); no kernel anti-cheat or third-party launcher.
+- **Test Focus & Caveats:** Modern tactical setting (not WWII); verify native Linux binary vs. Proton launch, upfront video/audio menus, and CPU headroom under `llvmpipe` + `x264` across 4 pinned vCPUs.
+
+## Rejected: Enlisted (`AppID 2051620`)
+
+- **Status:** Skipped (not installed).
+- **Footprint & Hardware:** ~55 GiB download / ~60 GiB on disk (Steam lists 49 GB storage) WWII 3D squad shooter requiring dedicated GPU specs; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
+- **Platform & Anti-Cheat:** Heavy 3D rendering with BattlEye/launcher/account constraints makes it incompatible with a lightweight VM setup.
