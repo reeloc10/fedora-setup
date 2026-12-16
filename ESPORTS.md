@@ -169,7 +169,11 @@ zsh /dev/shm/clones/fedora-setup/games/steam.zsh
 > [!TIP]
 > Use `taskset -c 0-3` to limit number of CPUs for Steam and avoid collisions with / starvation of system.
 
+> [!IMPORTANT]
+> The order in `LD_LIBRARY_PATH "/sysroot/usr/lib64:/sysroot/usr/lib:/sysroot/lib:/sysroot/lib64:/usr/lib64:/main/usr/lib64:/usr/lib"` matters: Any sysroot override / main host libraries / sysroot i386 libraries required by Steam.
+
 Steam bwrap invocation:
+
 ```bash
 mkdir /var/tmp/isolation/sysroot/usr/share/X11
 mkdir /var/tmp/isolation/sysroot/usr/share/xkeyboard-config-2
@@ -184,6 +188,7 @@ taskset -c 0-3 bwrap \
   --unshare-all \
   --share-net \
   --die-with-parent \
+  --ro-bind /usr/lib64 /main/usr/lib64 \
   --symlink usr/bin /bin \
   --symlink usr/sbin /sbin \
   --symlink usr/lib /lib \
@@ -199,6 +204,7 @@ taskset -c 0-3 bwrap \
   --ro-bind /sys /sys \
   --ro-bind /usr /usr \
   --ro-bind /var/tmp/isolation/sysroot/usr/lib /usr/lib \
+  --ro-bind /var/tmp/isolation/sysroot/usr/lib64 /usr/lib64 \
   --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
   --ro-bind /usr/share/X11 /usr/share/X11 \
   --ro-bind /usr/share/xkeyboard-config-2 /usr/share/xkeyboard-config-2 \
@@ -220,7 +226,7 @@ taskset -c 0-3 bwrap \
   --setenv HOME "$HOME" \
   --setenv USER "$USER" \
   --setenv PATH /usr/bin:/bin:/sysroot/usr/bin \
-  --setenv LD_LIBRARY_PATH "/sysroot/usr/lib64:/sysroot/usr/lib:/sysroot/lib:/sysroot/lib64:/usr/lib" \
+  --setenv LD_LIBRARY_PATH "/sysroot/usr/lib64:/sysroot/usr/lib:/sysroot/lib:/sysroot/lib64:/usr/lib64:/main/usr/lib64:/usr/lib" \
   --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
   --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
   --setenv DBUS_SESSION_BUS_ADDRESS "$DBUS_SESSION_BUS_ADDRESS" \
