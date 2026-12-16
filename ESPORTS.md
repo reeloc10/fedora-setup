@@ -172,6 +172,14 @@ zsh /dev/shm/clones/fedora-setup/games/steam.zsh
 > [!IMPORTANT]
 > The order in `LD_LIBRARY_PATH "/sysroot/usr/lib64:/sysroot/usr/lib:/sysroot/lib:/sysroot/lib64:/usr/lib64:/main/usr/lib64:/usr/lib"` matters: Any sysroot override / main host libraries / sysroot i386 libraries required by Steam.
 
+> [!IMPORTANT]
+> This extra link may be required to let steam own isolation run games. If failing, game exit after 1 second and error log to bwrap console.
+
+```bash
+ls -alh --color=auto /var/tmp/isolation/sysroot/usr/lib64/libtinfo.so.6
+ln -s /main/usr/lib64/libtinfo.so.6 /var/tmp/isolation/sysroot/usr/lib64/libtinfo.so.6
+```
+
 Steam bwrap invocation:
 
 ```bash
