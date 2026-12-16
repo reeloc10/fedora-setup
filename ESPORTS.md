@@ -166,6 +166,9 @@ zsh /dev/shm/clones/fedora-setup/games/steam.zsh
 > [!WARNING]
 > Steam generates Breakpad minidumps (`.dmp`) and uploads them to Steam servers when network access is enabled (`--share-net`), even if server responses note them as discarded. Keep sensitive data out of the sandbox, use `--tmpfs /tmp` so dumps do not persist across runs, and avoid binding a host path to `/tmp` unless actively debugging crashes.
 
+> [!TIP]
+> Use `taskset -c 0-3` to limit number of CPUs for Steam and avoid collisions with / starvation of system.
+
 Steam bwrap invocation:
 ```bash
 mkdir /var/tmp/isolation/sysroot/usr/share/X11
@@ -177,7 +180,7 @@ mkdir /var/tmp/isolation/sysroot/usr/share/glycin-loaders
 mkdir /var/tmp/isolation/sysroot/usr/share/pipewire
 mkdir -p /var/tmp/isolation/output/steam/home
 
-bwrap \
+taskset -c 0-3 bwrap \
   --unshare-all \
   --share-net \
   --die-with-parent \
