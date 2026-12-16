@@ -34,6 +34,7 @@ dnf --dump-repo-config="fedora updates" | grep metalink
 
 typeset -a host_pkgs=()
 typeset -a target_rpms=()
+typeset -a failed_cpios=()
 
 cd "$PACKAGES"
 for pkg in "${reqs[@]}"; do
@@ -82,6 +83,15 @@ if (( ${#target_rpms[@]} > 0 )); then
   read -r _
 
   for rpm_file in "${target_rpms[@]}"; do
-    rpm2cpio "$rpm_file" | cpio -idmuv -D "$SYSROOT"
+    if ! rpm2cpio "$rpm_file" | cpio -idmuv -D "$SYSROOT"; then
+      echo "Warning: failed to extract $rpm_file" >&2
+      failed_cpios+=("$rpm_file")
+    fi
   done
+
+  if (( ${#failed_cpios[@]} > 0 )); then
+    echo "Completed with ${#failed_cpios[@]} extraction failure(s):" >&2
+    printf '%s\n' "${failed_cpios[@]}" >&2
+    exit 1
+  fi
 fi
