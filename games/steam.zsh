@@ -90,10 +90,10 @@ env \
     glib-networking-2.90.1-1.fc45.x86_64 \
     glib2-2.90.2-1.fc45.i686 \
     glib2-2.90.2-1.fc45.x86_64 \
-    glibc-2.44-2.fc45.i686 \
-    glibc-2.44-2.fc45.x86_64 \
-    glibc-common-2.44-2.fc45.x86_64 \
-    glibc-minimal-langpack-2.44-2.fc45.x86_64 \
+    glibc-2.44-3.fc45.i686 \
+    glibc-2.44-3.fc45.x86_64 \
+    glibc-common-2.44-3.fc45.x86_64 \
+    glibc-minimal-langpack-2.44-3.fc45.x86_64 \
     glycin-libs-2.2.6-1.fc45.i686 \
     glycin-libs-2.2.6-1.fc45.x86_64 \
     glycin-loaders-2.2.6-1.fc45.i686 \
@@ -252,8 +252,8 @@ env \
     liblc3-1.1.3-9.fc45.x86_64 \
     libldac-2.0.2.6-1.fc45.i686 \
     libldac-2.0.2.6-1.fc45.x86_64 \
-    liblerc-4.3.0-1.fc45.i686 \
-    liblerc-4.3.0-1.fc45.x86_64 \
+    liblerc-4.3.1-1.fc45.i686 \
+    liblerc-4.3.1-1.fc45.x86_64 \
     libmount-2.42.4-1.fc45.i686 \
     libmount-2.42.4-1.fc45.x86_64 \
     libnghttp2-1.69.0-6.fc45.i686 \
@@ -262,8 +262,8 @@ env \
     libnghttp3-1.19.0-1.fc45.x86_64 \
     libnice-0.1.23-3.fc45.x86_64 \
     libnotify-0.8.9-1.fc45.x86_64 \
-    libnsl-2.44-2.fc45.i686 \
-    libnsl-2.44-2.fc45.x86_64 \
+    libnsl-2.44-3.fc45.i686 \
+    libnsl-2.44-3.fc45.x86_64 \
     liboeffis-1.6.0-3.fc45.x86_64 \
     libogg-1.3.6-4.fc45.i686 \
     libogg-1.3.6-4.fc45.x86_64 \
@@ -357,18 +357,18 @@ env \
     lm_sensors-libs-3.6.0-25.fc45.x86_64 \
     lzo-2.10-17.fc45.i686 \
     lzo-2.10-17.fc45.x86_64 \
-    mesa-dri-drivers-26.2.8-1.fc45.i686 \
-    mesa-dri-drivers-26.2.8-1.fc45.x86_64 \
-    mesa-filesystem-26.2.8-1.fc45.i686 \
-    mesa-filesystem-26.2.8-1.fc45.x86_64 \
-    mesa-libEGL-26.2.8-1.fc45.i686 \
-    mesa-libEGL-26.2.8-1.fc45.x86_64 \
-    mesa-libGL-26.2.8-1.fc45.i686 \
-    mesa-libGL-26.2.8-1.fc45.x86_64 \
-    mesa-libgbm-26.2.8-1.fc45.i686 \
-    mesa-libgbm-26.2.8-1.fc45.x86_64 \
-    mesa-vulkan-drivers-26.2.8-1.fc45.i686 \
-    mesa-vulkan-drivers-26.2.8-1.fc45.x86_64 \
+    mesa-dri-drivers-26.3.2-2.fc45.i686 \
+    mesa-dri-drivers-26.3.2-2.fc45.x86_64 \
+    mesa-filesystem-26.3.2-2.fc45.i686 \
+    mesa-filesystem-26.3.2-2.fc45.x86_64 \
+    mesa-libEGL-26.3.2-2.fc45.i686 \
+    mesa-libEGL-26.3.2-2.fc45.x86_64 \
+    mesa-libGL-26.3.2-2.fc45.i686 \
+    mesa-libGL-26.3.2-2.fc45.x86_64 \
+    mesa-libgbm-26.3.2-2.fc45.i686 \
+    mesa-libgbm-26.3.2-2.fc45.x86_64 \
+    mesa-vulkan-drivers-26.3.2-2.fc45.i686 \
+    mesa-vulkan-drivers-26.3.2-2.fc45.x86_64 \
     mpdecimal-4.0.1-4.fc45.x86_64 \
     mpg123-libs-1.33.6-3.fc45.i686 \
     mpg123-libs-1.33.6-3.fc45.x86_64 \
