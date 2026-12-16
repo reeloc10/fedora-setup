@@ -106,9 +106,44 @@ zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh | /dev/shm/clones/fedo
 ```
 
 > [!IMPORTANT]
-> Several adjustments are required: install steam manually from rpmfusion-nonfree repository installed to sysroot, remove nonfree packages from requirements, and replace vvdec versions:
+> Sysroot configuration is redundant ; inherit gpg definition from your main dnf.
+
+> [!IMPORTANT]
+> Several adjustments are required: install steam manually from rpmfusion-nonfree repository installed to sysroot, remove nonfree packages from requirements.
 ```bash
-dnf --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_weak_deps=False download steam
+dnf --installroot=/var/tmp/isolation/sysroot --dump-main-config | grep gpg
+# gpgcheck = 0
+# gpgcheck_policy = legacy
+# gpgkey_dns_verification = 0
+# localpkg_gpgcheck = 0
+# pkg_gpgcheck = 0
+# repo_gpgcheck = 0
+dnf --dump-main-config | grep gpg
+# gpgcheck = 1
+# gpgcheck_policy = all
+# gpgkey_dns_verification = 0
+# localpkg_gpgcheck = 1
+# pkg_gpgcheck = 1
+# repo_gpgcheck = 1
+
+dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=1 --setopt pkg_gpgcheck=1 --setopt repo_gpgcheck=1 --installroot=/var/tmp/isolation/sysroot --dump-main-config | grep gpg
+# gpgcheck = 1
+# gpgcheck_policy = all
+# gpgkey_dns_verification = 0
+# localpkg_gpgcheck = 1
+# pkg_gpgcheck = 1
+# repo_gpgcheck = 1
+
+dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=1 --setopt pkg_gpgcheck=1 --setopt repo_gpgcheck=1 --installroot=/var/tmp/isolation/sysroot --releasever=45 --dump-repo-config="rpmfusion-nonfree rpmfusion-nonfree-updates" | grep metalink
+# metalink = https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-45&arch=x86_64
+# metalink = https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-45&arch=x86_64
+
+dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=1 --setopt pkg_gpgcheck=1 --setopt repo_gpgcheck=1 --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_weak_deps=False --setopt=rpmfusion-nonfree.metalink='https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-45&arch=x86_64&protocol=https' --setopt=rpmfusion-nonfree-updates.metalink='https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-45&arch=x86_64&protocol=https' download steam
+# Downloading Packages:
+#  steam-0:1.0.0.87-4.fc45.x86_64
+
+rpm --root="$SYSROOT" --checksig steam-1.0.0.87-4.fc45.x86_64.rpm
+# steam-1.0.0.87-4.fc45.x86_64.rpm: digests signatures OK
 ```
 - Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64` **only if weak dependencies are included**
 - Remove **fdk-aac / openh264** non-free packages
