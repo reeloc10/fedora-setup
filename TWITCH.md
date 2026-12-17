@@ -55,8 +55,11 @@ cp -rv ~/.config/obs-studio /var/tmp/obs-sandbox/output/.config/obs-studio
 
 - Isolated command:
 
+> [!TIP]
+> On a CPU-only system, pin OBS to different CPUs than the game (Steam/...) to reduce contention. On my setup: Steam `0-3`, OBS `4-5` (6 total).
+
 ```bash
-bwrap \
+taskset -c 4-5 bwrap \
   --unshare-all --share-net \
   --die-with-parent \
   --dev /dev \
