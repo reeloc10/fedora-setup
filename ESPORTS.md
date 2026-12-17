@@ -254,6 +254,14 @@ taskset -c 0-3 bwrap \
   bash /sysroot/usr/lib/steam/bin_steam.sh
 ```
 
+> [!TIP]
+> On GNOME Fedora 45, to avoid accidentally closing a game window (and losing unsaved progress), remove the default close button (no need to restart Steam—just save the game if applicable, close it, and reopen the game):
+```bash
+# To avoid the upper-right `x` button
+gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize'
+# To restore to default state:
+gsettings reset org.gnome.desktop.wm.preferences button-layout
+```
 ## Files vs. Folders on Bind Targets
 
 When building minimal `bubblewrap` (`bwrap`) sysroots and bind-mounting subpaths, pre-create destination targets so their node type (regular file vs. directory) matches what you are binding:
