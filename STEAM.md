@@ -80,11 +80,12 @@ To set Graphics and Sound in game:
 
 - Has a modern setting rather than WWII.
 
-## Rejected: War Thunder (`AppID 236390`)
+## Pending HW: War Thunder (`AppID 236390`)
 
-- **Status:** Skipped (not installed).
+- **Status:** Skipped (not installed) - pending dGPU.
 - **Footprint & Hardware:** ~22–95 GB native Linux Vulkan 3D vehicle combat title requiring dedicated GPU drivers; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
 - **Anti-Cheat, VM Policy & Accounts:** Uses an external launcher and BattlEye Anti-Cheat, which restricts VM sessions and carries EULA/account enforcement risks; drops may require third-party account linking.
+- **Non-Matchmaking Modes:** Allows Test Drive / Test Flight, Single Missions, User Missions, and Custom Battles without enforcing anti-cheat. Even without the full experience, it can still be demonstrated.
 
 ## Tested / Rejected: Combat Master: Season 5 (`AppID 2281730`)
 
