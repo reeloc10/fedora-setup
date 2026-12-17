@@ -250,6 +250,7 @@ taskset -c 0-3 bwrap \
   --setenv LANG "en_US.UTF-8" \
   --setenv LC_ALL "en_US.UTF-8" \
   --setenv GTK_MODULES "" \
+  --setenv LP_NUM_THREADS "3" \
   bash /sysroot/usr/lib/steam/bin_steam.sh
 ```
 
