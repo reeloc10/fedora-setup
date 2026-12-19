@@ -2,8 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Author: reeloc10
 // Standard: IEEE 1364-2005 Verilog
+// Compilation: `iverilog -g2005 -DVCD_FILE=\"tb_up_counter.vcd\" -o sim.vvp <rtl_files> sv/tb_up_counter.sv`
+// Escaped quotes ensure VCD_FILE expands to a string literal in $dumpfile.
 
 `timescale 1ns/1ps
+
+`ifndef VCD_FILE
+    // IEEE 1364-2005 has no `error directive; force a compile error.
+    `VCD_FILE_MACRO_REQUIRED_FOR_DUMP
+`endif
 
 module tb_up_counter;
 
@@ -30,6 +37,12 @@ module tb_up_counter;
         forever begin
             #5 clk_s = ~clk_s;
         end
+    end
+
+    initial begin : vcd_dump
+        $dumpfile(`VCD_FILE);
+        $dumpvars(1, tb_up_counter); // clk_s, rst_n_s, en_s, count_s, wrap_s
+        $dumpvars(0, i_dut);         // internal DUT signals
     end
 
     initial begin : stim_proc
