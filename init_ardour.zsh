@@ -22,6 +22,18 @@ printf "Press Enter to confirm and continue"
 read -r 1 _
 printf "\n"
 
+# amsynth
+env \
+  SYSROOT="$SYSROOT" \
+  PACKAGES="$PACKAGES" \
+zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh lv2-amsynth-plugin amsynth-data gtk2-2.24.33-29.fc45.x86_64
+
+# soundfonts
+env \
+  SYSROOT="$SYSROOT" \
+  PACKAGES="$PACKAGES" \
+zsh /dev/shm/clones/fedora-setup/init_common_extractor.zsh fluid-soundfont-common fluid-soundfont-gm fluid-soundfont-gs musescore-soundfont
+
 mkdir -p /var/tmp/ardour-sandbox/sessions
 mkdir -p /var/tmp/ardour-sandbox/home
 mkdir -p /var/tmp/isolation/sysroot/usr/share/ardour9
