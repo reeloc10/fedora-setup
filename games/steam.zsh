@@ -290,8 +290,8 @@ env \
     libsmartcols-2.42.4-1.fc45.x86_64 \
     libsndfile-1.2.2-12.fc45.i686 \
     libsndfile-1.2.2-12.fc45.x86_64 \
-    libsoup3-3.8.1-1.fc45.i686 \
-    libsoup3-3.8.1-1.fc45.x86_64 \
+    libsoup3-3.8.2-2.fc45.i686 \
+    libsoup3-3.8.2-2.fc45.x86_64 \
     libssh-0.12.2-1.fc45.i686 \
     libssh-0.12.2-1.fc45.x86_64 \
     libssh-config-0.12.2-1.fc45.noarch \
