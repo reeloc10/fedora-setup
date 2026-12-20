@@ -155,11 +155,76 @@ cd "$PACKAGES"
 rpm --root="$SYSROOT" --checksig "steam-1.0.0.87-4.fc45.x86_64.rpm"
 # /var/tmp/isolation/packages/steam-1.0.0.87-4.fc45.x86_64.rpm: digests signatures OK
 
-rpm2cpio steam-1.0.0.87-4.fc45.x86_64.rpm  | cpio -idmuv -D "$SYSROOT"
-
 # Removed additional packages for my setup:
 # geoclue2 avahi-glib avahi-libs cups-libs cups-filesystem ModemManager-glib from `/dev/shm/clones/fedora-setup/games/steam.zsh`
 zsh /dev/shm/clones/fedora-setup/games/steam.zsh
+```
+
+- Installing Steam from rpm:
+
+```bash
+# Dry run (--test):
+bwrap \
+  --unshare-all \
+  --uid 0 --gid 0 \
+  --cap-add CAP_SYS_CHROOT \
+  --bind "$SYSROOT" /sysroot \
+  --ro-bind "$PACKAGES" /packages \
+  --proc /proc --dev /dev \
+  --ro-bind /usr /usr \
+  --symlink usr/lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /usr/bin:/bin \
+  rpm --root="/sysroot" --test -ivh --nodeps --noscripts /packages/steam-1.0.0.87-4.fc45.x86_64.rpm
+
+# Actual install:
+bwrap \
+  --unshare-all \
+  --uid 0 --gid 0 \
+  --cap-add CAP_SYS_CHROOT \
+  --bind "$SYSROOT" /sysroot \
+  --ro-bind "$PACKAGES" /packages \
+  --proc /proc --dev /dev \
+  --ro-bind /usr /usr \
+  --symlink usr/lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /usr/bin:/bin \
+  rpm --root="/sysroot" -ivh --nodeps --noscripts /packages/steam-1.0.0.87-4.fc45.x86_64.rpm
+# Verifying...                          ################################# [100%]
+# Preparing...                          ################################# [100%]
+# Updating / installing...
+#    1:steam-1.0.0.87-4.fc45            ################################# [100%]
+```
+
+> [!CAUTION]
+> This is not root permission and will not defend against a rogue actor:
+```bash
+bwrap \
+  --unshare-all \
+  --uid 0 --gid 0 \
+  --cap-add CAP_SYS_CHROOT \
+  --bind "$SYSROOT" /sysroot \
+  --ro-bind "$PACKAGES" /packages \
+  --proc /proc --dev /dev \
+  --ro-bind /usr /usr \
+  --symlink usr/lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /usr/bin:/bin \
+bash -c 'mkdir -p /sysroot/usr/share && touch /sysroot/usr/share/test && ls -ln /sysroot/usr/share/test'
+# -rw-r--r--. 1 0 0 0 Dec 20 17:31 /sysroot/usr/share/test
+bwrap \
+  --unshare-all \
+  --bind "$SYSROOT" /sysroot \
+  --ro-bind "$PACKAGES" /packages \
+  --proc /proc --dev /dev \
+  --ro-bind /usr /usr \
+  --symlink usr/lib64 /lib64 \
+  --clearenv \
+  --setenv PATH /usr/bin:/bin \
+rm -fv /sysroot/usr/share/test
+# removed '/sysroot/usr/share/test'
+ls -ln "$SYSROOT"/usr/share/test
+# ls: cannot access '/var/tmp/isolation/sysroot/usr/share/test': No such file or directory
 ```
 
 > [!WARNING]
