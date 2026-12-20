@@ -22,7 +22,10 @@ printf "Press Enter to confirm and continue"
 read -r 1 _
 printf "\n"
 
-mkdir -p /var/tmp/ardour-sandbox/{config,sessions}
+mkdir -p /var/tmp/ardour-sandbox/sessions
+mkdir -p /var/tmp/ardour-sandbox/home
+mkdir -p /var/tmp/isolation/sysroot/usr/share/ardour9
+mkdir -p /var/tmp/isolation/sysroot/usr/share/fonts
 
 bwrap \
   --unshare-all \
@@ -33,13 +36,24 @@ bwrap \
   --tmpfs /run \
   --dir "$XDG_RUNTIME_DIR" \
   --ro-bind /usr /usr \
+  --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
+  --ro-bind /usr/share/ardour9 /usr/share/ardour9 \
+  --ro-bind /usr/share/fonts /usr/share/fonts \
+  --ro-bind /usr/share/fontconfig /usr/share/fontconfig \
+  --ro-bind /usr/share/X11 /usr/share/X11 \
+  --ro-bind /usr/share/xkeyboard-config-2 /usr/share/xkeyboard-config-2 \
+  --ro-bind /usr/share/glvnd /usr/share/glvnd \
+  --ro-bind /usr/share/drirc.d /usr/share/drirc.d \
+  --ro-bind /usr/share/mime /usr/share/mime \
+  --ro-bind /usr/share/glycin-loaders /usr/share/glycin-loaders \
+  --ro-bind /usr/share/pipewire /usr/share/pipewire \
   --ro-bind /lib64 /lib64 \
   --ro-bind /etc /etc \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
-  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --ro-bind "$(dirname $LV2_OUTPUT)" /lv2 \
   --ro-bind "$SYSROOT/usr" /sysroot/usr \
-  --bind /var/tmp/ardour-sandbox/config /home/twitch1/.config/ardour9 \
+  --bind /var/tmp/ardour-sandbox/home "$HOME" \
+  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
   --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
@@ -53,5 +67,6 @@ bwrap \
   --setenv XAUTHORITY "$HOME/.Xauthority" \
   --setenv GDK_BACKEND wayland \
   --setenv GSK_RENDERER gl \
+  --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
   --setenv LV2_PATH "/usr/lib64/lv2:/lv2:/sysroot/usr/lib64/lv2" \
   /usr/bin/ardour9 -d --sync
