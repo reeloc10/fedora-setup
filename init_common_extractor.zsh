@@ -95,3 +95,5 @@ if (( ${#target_rpms[@]} > 0 )); then
     exit 1
   fi
 fi
+
+echo "Extraction passed"
