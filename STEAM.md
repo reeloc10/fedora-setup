@@ -80,7 +80,7 @@ To set Graphics and Sound in game:
 
 - Has a modern setting rather than WWII.
 
-## Pending HW: War Thunder (`AppID 236390`)
+## Pending HW: War Thunder (TM) (`AppID 236390`)
 
 - **Status:** Skipped (not installed) - pending dGPU.
 - **Footprint & Hardware:** ~22–95 GB native Linux Vulkan 3D vehicle combat title requiring dedicated GPU drivers; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
