@@ -121,3 +121,9 @@ To set Graphics and Sound in game:
 
 > [!NOTE]
 > **Sandbox:** User may activate `null-browser.desktop` to safely catch any external URL/OAuth prompts.
+
+## Waived: Cloudbreaker Demo (`AppID 4248200`)
+
+- **Status:** Waived.
+- **Footprint & Engine:** ~200 MB class observed (~500 MB Steam listing); Godot-based 2D survivors-like / inventory-management bullet-heaven (Ballast Games) with native Linux / SteamOS support.
+- **Reason:** 2D presentation and slower pacing do not fit the current stream/evaluation target.
