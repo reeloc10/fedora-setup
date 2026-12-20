@@ -109,3 +109,15 @@ To set Graphics and Sound in game:
 - **Status:** Skipped (not installed).
 - **Footprint & Hardware:** ~55 GiB download / ~60 GiB on disk (Steam lists 49 GB storage) WWII 3D squad shooter requiring dedicated GPU specs; unviable under `llvmpipe` + `x264` across 4 pinned vCPUs.
 - **Platform & Anti-Cheat:** Heavy 3D rendering with BattlEye/launcher/account constraints makes it incompatible with a lightweight VM setup.
+
+## Pending HW: Ember and Blade Demo (`AppID 3758770`)
+
+- **Status:** Blocked / failed to reach gameplay under `llvmpipe` (even with unbounded wait) - pending dGPU.
+- **Footprint & Engine:** ~3.74 GiB download / ~6.62 GiB disk; native Linux 64-bit Unity.
+- **Rendering Findings:**
+  - **Vulkan-only:** OpenGL Core is not compiled into the build (`-force-glcore` fails with `Forced GfxDevice 'OpenGL Core' was not built from editor`).
+  - **Default launch:** Automatically rejects `llvmpipe` (`deviceType=4`, `Vulkan detection: 0`) and exits with `No supported renderers found`.
+  - **Forced device (`-force-vulkan -force-device-index 0`):** Initializes Steamworks, loads data, and reaches `StartScreenPresenter`, but stalls indefinitely during live shader/FX pre-warming until failing to load.
+
+> [!NOTE]
+> **Sandbox:** User may activate `null-browser.desktop` to safely catch any external URL/OAuth prompts.
