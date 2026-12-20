@@ -9,6 +9,7 @@
 ### Backlog / Planned
 - [ ] Functional bwrap Steam client, Realm of the Mad God Exalt, Proton, permadeath, online MMO
 - [ ] Functional bwrap Steam client, KORRIDOR, Proton, offline
+- [ ] Functional bwrap Steam client, POC: Ember and Blade Demo, native Linux version
 - [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
