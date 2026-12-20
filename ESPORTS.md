@@ -80,18 +80,17 @@ Enable rpmfusion-nonfree to download steam rpm, and then create a union of repos
 ```bash
 PACKAGES="/var/tmp/isolation/packages"
 SYSROOT="/var/tmp/isolation/sysroot"
-TEMP="/dev/shm/temp"
 RPM_FILE="rpmfusion-nonfree-release-45.noarch.rpm"
 
-mkdir -p "$PACKAGES" "$TEMP" "$SYSROOT"
+mkdir -p "$PACKAGES" "$SYSROOT"
 cd "$PACKAGES"
 
 env PYTHONPATH=/dev/shm/clones/urllib-inspector/ \
   python3 /dev/shm/clones/urllib-inspector/urllib_inspector.py \
   "https://download1.rpmfusion.org/nonfree/fedora/${RPM_FILE}" > "$RPM_FILE"
 
-rpm2cpio "$RPM_FILE" | cpio -idmuv -D "$TEMP"
-rpm --root="$SYSROOT" --import "$TEMP/usr/share/pki/rpm-gpg/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45"
+# Key originated from distribution-gpg-keys
+rpm --root="$SYSROOT" --import "/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45"
 rpm --root="$SYSROOT" --checksig "$PACKAGES/$RPM_FILE"
 rpm2cpio "$RPM_FILE" | cpio -idmuv -D "$SYSROOT"
 ```
