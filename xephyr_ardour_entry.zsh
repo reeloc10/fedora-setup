@@ -18,16 +18,22 @@ XEPHYR_RES="${XEPHYR_RES:-1280x720}"
 XAUTH_INNER="${XAUTHORITY:-/tmp/xephyr.Xauthority}"
 DISPLAY_NUM="${XEPHYR_DISPLAY#:}"
 XKB_DIR="/usr/share/X11/xkb"
+WM_BIN="${WM_BIN:-/sysroot/usr/bin/openbox}"
 
 XPID=""
+WMPID=""
 cleanup() {
   local rc=$?
+  if [[ -n "$WMPID" ]]; then
+    kill "$WMPID" 2>/dev/null || true
+    wait "$WMPID" 2>/dev/null || true
+  fi
   if [[ -n "$XPID" ]]; then
     echo "[xephyr-entry] stopping Xephyr (pid=$XPID)" >&2
     kill "$XPID" 2>/dev/null || true
     wait "$XPID" 2>/dev/null || true
   fi
-  rm -f "$XAUTH_INNER" "/tmp/.X11-unix/X${DISPLAY_NUM}" 2>/dev/null || true
+  rm -f "$XAUTH_INNER" "/tmp/.X11-unix/X${DISPLAY_NUM}" "/tmp/.X${DISPLAY_NUM}-lock" 2>/dev/null || true
   echo "[xephyr-entry] exiting with status $rc" >&2
   exit "$rc"
 }
@@ -79,7 +85,6 @@ else
   echo "[xephyr-entry] WARNING: /run/host.Xauthority unreadable or absent" >&2
 fi
 
-
 XKB_ARGS=(-xkbdir "$XKB_DIR")
 
 echo "[xephyr-entry] launching Xephyr on $XEPHYR_DISPLAY" >&2
@@ -113,6 +118,24 @@ done
 if [[ "$READY" -ne 1 ]]; then
   echo "[xephyr-entry] ERROR: timed out waiting for /tmp/.X11-unix/X${DISPLAY_NUM}" >&2
   exit 1
+fi
+
+# Replace bare X11 root cross with standard pointer cursor if xsetroot is available.
+if command -v xsetroot >/dev/null 2>&1; then
+  DISPLAY="$XEPHYR_DISPLAY" XAUTHORITY="$XAUTH_INNER" \
+    xsetroot -cursor_name left_ptr || true
+fi
+
+# Start a minimal window manager inside :99 so Ardour windows can be moved and resized.
+if command -v "$WM_BIN" >/dev/null 2>&1; then
+  DISPLAY="$XEPHYR_DISPLAY" XAUTHORITY="$XAUTH_INNER" \
+    "$WM_BIN" >&2 &
+  WMPID=$!
+  sleep 0.3
+  if ! kill -0 "$WMPID" 2>/dev/null; then
+    echo "[xephyr-entry] ERROR: $WM_BIN exited early" >&2
+    exit 1
+  fi
 fi
 
 echo "[xephyr-entry] socket /tmp/.X11-unix/X${DISPLAY_NUM} ready; launching ardour9" >&2

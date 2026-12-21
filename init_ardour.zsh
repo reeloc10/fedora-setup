@@ -44,6 +44,17 @@ mkdir -p /var/tmp/ardour-sandbox/home
 mkdir -p /var/tmp/isolation/sysroot/usr/share/ardour9
 mkdir -p /var/tmp/isolation/sysroot/usr/share/fonts
 
+# Xephyr runs as a standalone X11 server on :99 without a window manager, so
+# Ardour windows can't be moved/resized until a lightweight WM is started.
+# Host GNOME/Mutter (`gnome-shell --nested`) is too heavy here: it pulls in
+# D-Bus/session services, adds full shell widgets (top bar, shortcuts) that
+# interfere with single-window OBS capture, and adds unnecessary CPU overhead
+# under software rendering (llvmpipe).
+#
+# Extract openbox (~1.0 MiB, GPL-2.0-or-later, unmodified external binary) into
+# the sysroot without touching the host:
+#   zsh /dev/shm/clones/fedora-setup/init_openbox.zsh
+
 # Single bwrap: ephemeral /tmp, /run, & /var/lib/xkb evaporate on exit.
 # Note: Xephyr connects to the host display via /host-x11 (if host X11 is
 # reachable) and serves ardour9 on XEPHYR_DISPLAY via /tmp/.X11-unix.
@@ -81,7 +92,11 @@ bwrap \
   --ro-bind "$HOST_XAUTH" /run/host.Xauthority \
   --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
   --symlink usr/bin /bin \
+  --ro-bind /usr/share/icons /usr/share/icons \
+  --ro-bind /usr/share/pixmaps /usr/share/pixmaps \
   --clearenv \
+  --setenv XCURSOR_PATH /usr/share/icons:/usr/share/pixmaps \
+  --setenv XCURSOR_THEME Adwaita \
   --setenv HOME "$HOME" \
   --setenv USER "$USER" \
   --setenv PATH /usr/bin:/bin \
