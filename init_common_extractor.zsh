@@ -34,7 +34,7 @@ dnf --dump-repo-config="fedora updates" | grep metalink
 
 typeset -a host_pkgs=()
 typeset -a target_rpms=()
-typeset -a failed_cpios=()
+typeset -a failed_installs=()
 
 cd "$PACKAGES"
 for pkg in "${reqs[@]}"; do
@@ -83,17 +83,28 @@ if (( ${#target_rpms[@]} > 0 )); then
   read -r _
 
   for rpm_file in "${target_rpms[@]}"; do
-    if ! rpm2cpio "$rpm_file" | cpio -idmuv -D "$SYSROOT"; then
-      echo "Warning: failed to extract $rpm_file" >&2
-      failed_cpios+=("$rpm_file")
+    if ! bwrap \
+           --unshare-all \
+           --uid 0 --gid 0 \
+           --cap-add CAP_SYS_CHROOT \
+           --bind "${SYSROOT}" /sysroot \
+           --ro-bind "${PACKAGES}" /packages \
+           --proc /proc --dev /dev \
+           --ro-bind /usr /usr \
+           --symlink usr/lib64 /lib64 \
+           --clearenv \
+           --setenv PATH /usr/bin:/bin \
+           rpm --root="/sysroot" -ivh --nodeps --noscripts "/packages/${rpm_file:t}" ; then
+      echo "Warning: failed to install $rpm_file" >&2
+      failed_installs+=("$rpm_file")
     fi
   done
 
-  if (( ${#failed_cpios[@]} > 0 )); then
-    echo "Completed with ${#failed_cpios[@]} extraction failure(s):" >&2
-    printf '%s\n' "${failed_cpios[@]}" >&2
+  if (( ${#failed_installs[@]} > 0 )); then
+    echo "Completed with ${#failed_installs[@]} install failure(s):" >&2
+    printf '%s\n' "${failed_installs[@]}" >&2
     exit 1
   fi
 fi
 
-echo "Extraction passed"
+echo "Install passed"
