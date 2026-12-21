@@ -65,6 +65,7 @@ bwrap \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
   --ro-bind "$(dirname $LV2_OUTPUT)" /lv2 \
   --ro-bind "$SYSROOT/usr" /sysroot/usr \
+  --ro-bind /usr/lib64/libgcc_s.so.1 /sysroot/usr/lib64/libgcc_s.so.1 \
   --bind /var/tmp/ardour-sandbox/home "$HOME" \
   --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
