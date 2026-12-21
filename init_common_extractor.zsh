@@ -75,7 +75,11 @@ for F in "${reqs[@]}"; do
   target_rpms+=("${matches[@]}")
 done
 
-# 3. Extract the RPMs into SYSROOT
+# 3. Install the RPMs into SYSROOT
+
+# Run once if missing key from main system:
+# rpm --root="$SYSROOT" --import "/usr/share/distribution-gpg-keys/fedora/RPM-GPG-KEY-fedora-45-primary"
+
 if (( ${#target_rpms[@]} > 0 )); then
   rpm --checksig "${target_rpms[@]}"
 
