@@ -165,6 +165,18 @@ pw-metadata -n settings 0 clock.force-quantum 2048
 pw-metadata -n settings 0 clock.force-quantum "${OLD_QUANTUM:-0}"
 ```
 
+> [!TIP]
+> To disable repeated keys when using a QWERTY keyboard for MIDI, run from a guest terminal outside the `bwrap` sandbox (applies globally, including active sessions):
+> ```bash
+> gsettings set org.gnome.desktop.peripherals.keyboard repeat false
+> gsettings get org.gnome.desktop.peripherals.keyboard repeat
+> # false
+> ```
+> To restore normal typing afterwards:
+> ```bash
+> gsettings set org.gnome.desktop.peripherals.keyboard repeat true
+> ```
+
 - Invoke Ardour in a sandbox
 See also [init_ardour.zsh](https://github.com/reeloc10/fedora-setup/blob/main/init_ardour.zsh)
 ```bash
