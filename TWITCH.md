@@ -25,7 +25,7 @@
 - Tags: English Linux Fedora Fedora45 audio tts
 
 #### Ardour 9 sound rendering
-- Title: Casual Fedora 45 audio session
+- Title: Casual Fedora 45 audio session (Ardour-9)
 - Going live message: reeloc10 tinkering
 - Category: Music
 - Tags: English Linux Fedora Fedora45 audio Ardour
