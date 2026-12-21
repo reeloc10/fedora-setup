@@ -19,7 +19,7 @@
 
 ## Generic Core Features (Sysroot Included)
 - [ ] **`dnf group info games` review using isolated bubblewrap**
-- [ ] Evaluate **Godot, O3DE, Gazebo 3D, TBD physics engine** POC on 720p and build environments. May require GPU
+- [ ] Evaluate **Godot, O3DE, Gazebo 3D, MuJoCo physics engine** POC on 720p and build environments (rendering/visualization may require GPU)
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
 - [ ] **espeak-ng, flite TTS demo**
 - [ ] **Ardour 9 tutorials**
