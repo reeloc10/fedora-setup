@@ -98,7 +98,7 @@ if (( ${#target_rpms[@]} > 0 )); then
            --symlink usr/lib64 /lib64 \
            --clearenv \
            --setenv PATH /usr/bin:/bin \
-           rpm --root="/sysroot" -ivh --nodeps --noscripts "/packages/${rpm_file:t}" ; then
+           rpm --root="/sysroot" -Uvh --replacepkgs --nodeps --noscripts "/packages/${rpm_file:t}" ; then
       echo "Warning: failed to install $rpm_file" >&2
       failed_installs+=("$rpm_file")
     fi
