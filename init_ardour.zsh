@@ -11,6 +11,10 @@ OUTPUT="/var/tmp/isolation/output"
 
 LV2_OUTPUT="$OUTPUT/lv2/reeloc-denoisers.lv2"
 
+HOST_DISPLAY="${DISPLAY:-:0}"
+HOST_XAUTH="${XAUTHORITY:-$HOME/.Xauthority}"
+XEPHYR_DISPLAY=":99"
+XEPHYR_RES="1280x720"
 
 # Get global PipeWire quantum to restore later
 OLD_QUANTUM=$(pw-metadata -n settings 0 clock.force-quantum | grep -oP "value:'\K[^']+")
@@ -40,6 +44,9 @@ mkdir -p /var/tmp/ardour-sandbox/home
 mkdir -p /var/tmp/isolation/sysroot/usr/share/ardour9
 mkdir -p /var/tmp/isolation/sysroot/usr/share/fonts
 
+# Single bwrap: ephemeral /tmp, /run, & /var/lib/xkb evaporate on exit.
+# Note: Xephyr connects to the host display via /host-x11 (if host X11 is
+# reachable) and serves ardour9 on XEPHYR_DISPLAY via /tmp/.X11-unix.
 bwrap \
   --unshare-all \
   --die-with-parent \
@@ -47,7 +54,10 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /run \
+  --tmpfs /var/lib/xkb \
+  --dir /tmp/.X11-unix \
   --dir "$XDG_RUNTIME_DIR" \
+  --ro-bind /dev/shm/clones/fedora-setup /origin \
   --ro-bind /usr /usr \
   --ro-bind /var/tmp/isolation/sysroot/usr/share /usr/share \
   --ro-bind /usr/share/ardour9 /usr/share/ardour9 \
@@ -62,25 +72,26 @@ bwrap \
   --ro-bind /usr/share/pipewire /usr/share/pipewire \
   --ro-bind /lib64 /lib64 \
   --ro-bind /etc /etc \
-  --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
-  --ro-bind "$(dirname $LV2_OUTPUT)" /lv2 \
+  --ro-bind /tmp/.X11-unix /host-x11 \
+  --ro-bind "$(dirname "$LV2_OUTPUT")" /lv2 \
   --ro-bind "$SYSROOT/usr" /sysroot/usr \
   --ro-bind /usr/lib64/libgcc_s.so.1 /sysroot/usr/lib64/libgcc_s.so.1 \
   --bind /var/tmp/ardour-sandbox/home "$HOME" \
-  --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
-  --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --ro-bind "$HOST_XAUTH" /run/host.Xauthority \
   --ro-bind "$XDG_RUNTIME_DIR/pipewire-0" "$XDG_RUNTIME_DIR/pipewire-0" \
+  --symlink usr/bin /bin \
   --clearenv \
   --setenv HOME "$HOME" \
   --setenv USER "$USER" \
   --setenv PATH /usr/bin:/bin \
   --setenv XDG_RUNTIME_DIR "$XDG_RUNTIME_DIR" \
-  --setenv WAYLAND_DISPLAY "$WAYLAND_DISPLAY" \
-  --setenv DISPLAY "$DISPLAY" \
-  --setenv XAUTHORITY "$HOME/.Xauthority" \
-  --setenv GDK_BACKEND wayland \
+  --setenv HOST_DISPLAY "$HOST_DISPLAY" \
+  --setenv XEPHYR_DISPLAY "$XEPHYR_DISPLAY" \
+  --setenv XEPHYR_RES "$XEPHYR_RES" \
+  --setenv XAUTHORITY /tmp/xephyr.Xauthority \
+  --setenv GDK_BACKEND x11 \
   --setenv GSK_RENDERER gl \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64 \
   --setenv LV2_PATH "/usr/lib64/lv2:/lv2:/sysroot/usr/lib64/lv2" \
-  /usr/bin/ardour9 -d --sync
+  /usr/bin/zsh /origin/xephyr_ardour_entry.zsh
