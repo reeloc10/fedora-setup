@@ -18,6 +18,12 @@
 - Category: Software and Game Development
 - Tags: English Linux Fedora Fedora45 nvim
 
+#### Halls of Torment
+- Title: Halls of Torment (Prelude) + Fedora 45
+- Going live message: reeloc10 gaming over Fedora 45 (Halls of Torment - Prelude)
+- Category: Halls of Torment
+- Tags: English Linux Fedora Fedora45 games DropsEnabled
+
 #### TTS
 - Title: Casual Fedora 45 out-of-the-box TTS demo
 - Going live message: reeloc10 TTS tinkering
