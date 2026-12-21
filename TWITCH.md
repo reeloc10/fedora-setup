@@ -98,13 +98,23 @@ taskset -c 4-5 bwrap \
 
 - Output mode: Advanced
 - Audio encoder: libfdk AAC
-- Rescale output: Bilinear
+- Rescale output: Area
 - 1280x720
 - Rate control: CBR, 3000 Kbps
 - Keyframe interval: 2s
 - CPU usage: ultrafast
 - Profile: high
 - x264 options: `threads=1`, disabling x264 multithreading to restrict OBS vCPU usage
+
+### Sharper transform
+
+For 1280x720 source window size:
+
+- Choose Transform -> reset transform
+- Keep Automatic borders
+- Crop: {25, 25, 61, 26}
+
+Verify with a short recording.
 
 ### Troubleshooting DNS issues
 
