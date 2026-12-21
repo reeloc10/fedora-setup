@@ -6,6 +6,7 @@ set -euo pipefail
 set -x
 
 SYSROOT="/var/tmp/isolation/sysroot"
+PACKAGES="/var/tmp/isolation/packages"
 OUTPUT="/var/tmp/isolation/output"
 
 LV2_OUTPUT="$OUTPUT/lv2/reeloc-denoisers.lv2"
