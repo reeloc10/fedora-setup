@@ -288,6 +288,7 @@ taskset -c 0-3 bwrap \
   --ro-bind /etc /etc \
   --ro-bind /usr/lib/locale /usr/lib/locale \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
+  --ro-bind /usr/lib64/libgcc_s.so.1 /sysroot/usr/lib64/libgcc_s.so.1 \
   --bind /var/tmp/isolation/output/steam/home "$HOME" \
   --ro-bind "$XAUTHORITY" "$HOME/.Xauthority" \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
