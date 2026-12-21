@@ -17,8 +17,8 @@ dnf --dump-repo-config="fedora updates" | grep metalink
 
 clang_reqs=(
   binutils-2.47-1.fc45.x86_64
-  clang-23.1.6-1.fc45.x86_64
-  clang-libs-23.1.6-1.fc45.x86_64
+  clang-23.1.8-2.fc45.x86_64
+  clang-libs-23.1.8-2.fc45.x86_64
   gcc-16.2.1-3.fc45.x86_64
   glibc-2.44-3.fc45.x86_64
   glibc-devel-2.44-3.fc45.x86_64
