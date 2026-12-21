@@ -57,3 +57,7 @@ The [slang-server.nvim](https://github.com/hudson-trading/slang-server.nvim) plu
 - Verify `slang-server` is reachable in `PATH` inside your `bwrap` environment before opening `.sv` or `.svh` files.
 - Keep `.slang/server.json` in the project root so `slang-server` resolves include directories and top-level modules consistently.
 - Check `:checkhealth vim.lsp` to confirm `slang_server` attaches to SystemVerilog buffers.
+
+## Simulation run
+- Sysroot installation of `iverilog` and `yosys`: [init_verilog_simulation_env.zsh](https://github.com/reeloc10/fedora-setup/blob/main/init_verilog_simulation_env.zsh)
+- Simulation demo and VCD generation (`tb_up_counter_w<WIDTH>.vcd` under `/var/tmp/isolation/output/sv/`): [init_verilog_test.zsh](https://github.com/reeloc10/fedora-setup/blob/main/init_verilog_test.zsh)
