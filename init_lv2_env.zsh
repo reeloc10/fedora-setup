@@ -69,7 +69,7 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind "$SYSROOT" /sysroot \
-  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
   --ro-bind /usr/lib/clang/23/include /sysroot/usr/lib/clang/23/include \
   --ro-bind "$LV2_WRAPPER_SOURCE" /origin \
   --bind "$LV2_OUTPUT" /lv2 \
@@ -93,7 +93,7 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --ro-bind "$SYSROOT" /sysroot \
-  --ro-bind /lib64 /sysroot/lib64 \
+  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
   --ro-bind /usr/lib/clang/23/include /sysroot/usr/lib/clang/23/include \
   --ro-bind "$LV2_WRAPPER_SOURCE" /origin \
   --bind "$LV2_OUTPUT" /lv2 \
