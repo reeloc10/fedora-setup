@@ -12,6 +12,10 @@ WIDTH="${WIDTH:-4}"
 
 mkdir -p "$SV_OUTPUT"
 
+if [[ ! -e "$SYSROOT/lib64" ]]; then
+  ln -s usr/lib64 "$SYSROOT/lib64"
+fi
+
 if [[ ! -e "$SYSROOT/lib64/libgcc_s.so.1" ]]; then
   touch "$SYSROOT/lib64/libgcc_s.so.1"
 fi
