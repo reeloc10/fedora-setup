@@ -15,15 +15,15 @@ Malware and integrity scanning inside an isolated, extracted RPM sysroot on Fedo
 
 ## Layout
 
-* **Sysroot:** Dedicated extracted RPM directory (separate from base system and other app sysroots)
-* **Signatures:** Kept inside the sysroot/data directory so `freshclam` updates never touch `/var/lib/clamav` on the host
+* **Sysroot:** Dedicated extracted RPM directory (`/var/tmp/isolation/sysroot-clamav`)
+* **Signatures:** Provided by `clamav-data.noarch`
 * **Targets:** Mounted read-only (`--ro-bind`) into `bwrap` during scans
 
 ## Setup (`init_clamav.zsh`)
 
-1. Pull `clamav` (and `clamav-freshclam` if updating definitions) without installing weak dependencies or enabling system services.
+1. Pull `clamav` (and `clamav-data` for offline definitions) without installing weak dependencies or enabling system services.
 2. Extract RPMs into the dedicated ClamAV sysroot using the common extractor flow.
-3. Verify the binary resolves cleanly inside the sysroot before running signature updates.
+3. Verify the binary resolves cleanly inside the sysroot before running offline scans.
 
 > **Network note:** Initial signature database downloads (`main.cvd`, `daily.cvd`, `bytecode.cvd`) pull a few hundred MiB. Update only when needed if working under a network quota.
 
@@ -39,7 +39,7 @@ Run against a specific directory or file rather than scanning the entire root fi
 
 * Use `--unshare-all` by default during `clamscan` (drop network access for offline scans).
 * Bind the scan target read-only (`--ro-bind`).
-* Only allow network access inside `bwrap` when explicitly running `freshclam` to update signatures.
+* Database origin is `clamav-data-1.4.7-1.fc45.noarch`, avoiding network access and less scrutinized `freshclam` signature updates.
 * Do not run `clamd` or add systemd timers/units unless explicitly needed.
 
 ## Verification
