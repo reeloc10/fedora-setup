@@ -252,3 +252,103 @@ Then install the freeworld codecs:
 dnf --setopt=install_weak_deps=0 install libavcodec-freeworld x264-libs --downloadonly --assumeno
 sudo dnf --setopt=install_weak_deps=0 install libavcodec-freeworld x264-libs --offline
 ```
+
+### 6. (Optional) QEMU
+
+> [!WARNING]
+> Still under testing and subject to changes
+
+Install a minimal QEMU setup without `libvirt` or extra architecture emulators:
+
+> [!NOTE]
+> `virglrenderer` (and `virtio-vga-gl`) is intentionally omitted:
+>
+> - **Security:** It exposes the host GPU driver stack to untrusted 3D command streams parsed inside the QEMU process, significantly expanding the attack surface for VM-escape and memory-corruption vulnerabilities.
+> - **Effectiveness:** It adds overhead and driver quirks without delivering native Vulkan/3D performance or compatibility.
+>
+> Use standard `virtio-vga` for software-only VMs, or full `vfio-pci` GPU passthrough when hardware 3D acceleration is needed.
+
+```bash
+QEMU_DEPS=(
+  qemu-system-x86-core
+  qemu-ui-gtk
+  qemu-audio-pipewire
+  edk2-ovmf
+)
+
+dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${QEMU_DEPS[@]}"
+# Review the transaction, then stage for next boot:
+sudo dnf --setopt=install_weak_deps=0 install "${QEMU_DEPS[@]}" --offline
+```
+
+> [!IMPORTANT]
+> Ensure your user belongs to the `kvm` group (required for rootless `/dev/kvm` and `/dev/vfio/*` access):
+
+```bash
+groups | grep -w kvm
+
+# If missing:
+sudo usermod -aG kvm twitch1
+```
+
+> [!IMPORTANT]
+> Group changes only take effect after reboot.
+
+#### (Optional) GPU VFIO Preparation
+
+Enable IOMMU in the kernel command line to prepare the host for discrete GPU passthrough (`vfio-pci`):
+
+```bash
+sudo grubby --update-kernel=ALL --args="intel_iommu=on iommu=pt"
+```
+
+After rebooting, verify that IOMMU is active and your kernel arguments are applied:
+
+```bash
+cat /proc/cmdline | grep -E "intel_iommu=on|iommu=pt"
+dmesg | grep -iE "DMAR|IOMMU"
+```
+
+Once your discrete GPU is installed, inspect its IOMMU group and PCI vendor:device IDs (for both the GPU and its HDMI/DisplayPort audio function):
+
+```bash
+lspci -nn | grep -iE "VGA|Display|Audio"
+
+for d in /sys/kernel/iommu_groups/*/devices/*; do
+  n=${d#*/iommu_groups/*}; n=${n%%/*}
+  printf 'IOMMU Group %s ' "$n"
+  lspci -nns "${d##*/}"
+done
+```
+
+Bind the GPU's PCI IDs to `vfio-pci` via grubby (replace `1002:xxxx,1002:yyyy` with the actual IDs from `lspci -nn`):
+
+```bash
+sudo grubby --update-kernel=ALL --args="vfio-pci.ids=1002:xxxx,1002:yyyy rd.driver.pre=vfio-pci"
+
+# Fallback if required
+sudo grubby --update-kernel=ALL --remove-args="vfio-pci.ids=1002:xxxx,1002:yyyy rd.driver.pre=vfio-pci"
+```
+
+Configure `udev` permissions and `memlock` limits so QEMU can run rootless with VFIO:
+
+> [!NOTE]
+> Why `memlock` is needed: when passing through a GPU with VFIO, the kernel must pin (lock) the VM's entire allocated RAM in physical memory so it cannot be swapped out while the GPU performs DMA directly to those addresses. Raising the `memlock` limit allows rootless QEMU to lock that memory instead of failing with `cannot lock memory`.
+
+```bash
+# Replace 'twitch1' with your local username
+echo 'SUBSYSTEM=="vfio", OWNER="root", GROUP="kvm", MODE="0660"' | sudo tee /etc/udev/rules.d/10-vfio.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+
+cat <<'EOF' | sudo tee /etc/security/limits.d/99-vfio.conf
+twitch1 soft memlock unlimited
+twitch1 hard memlock unlimited
+EOF
+```
+
+After rebooting, verify the GPU is bound to `vfio-pci` and check your active `memlock` limit:
+
+```bash
+lspci -nnk -d 1002:xxxx
+ulimit -l
+```
