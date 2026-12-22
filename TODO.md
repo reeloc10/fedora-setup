@@ -14,7 +14,6 @@
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
 - [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
-- [ ] System Verilog 2023 (Neovim IDE) - integrate WaveView VCD viewer
 - [ ] Godot Game engine LSP: `godot --headless --editor`: {GDScript, Zig (`gdextension_interface.h`)}
 
 ## Generic Core Features (Sysroot Included)
@@ -41,6 +40,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] System Verilog 2023 (Neovim IDE) - integrate WaveView VCD viewer - forked to https://github.com/reeloc10/WaveView
 - [x] System Verilog 2023 (Neovim IDE) - integrate SystemVerilog files simulator (`yosys-0.67-3.20260713git22c15a7.fc45.x86_64`, paired with `iverilog`/`vvp` in `bwrap`)
 - [x] Functional bwrap Steam client, POC: Halls of Torment(Prelude), native Linux version
 - [x] System Verilog 2023 (Neovim IDE) - [MikePopoloski/slang](https://github.com/MikePopoloski/slang), [AndrewNolte/slang](https://github.com/AndrewNolte/slang), [slang-server](https://github.com/hudson-trading/slang-server), MIT licensed
