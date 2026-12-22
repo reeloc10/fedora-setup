@@ -301,6 +301,27 @@ sudo usermod -aG kvm twitch1
 > [!IMPORTANT]
 > Group changes only take effect after reboot.
 
+> [!TIP]
+> Suggested qemu command line
+>
+> ```bash
+> qemu-system-x86_64 \
+>   -machine q35,accel=kvm \
+>   -cpu host \
+>   -smp 6,sockets=1,cores=3,threads=2 \
+>   -m 12G \
+>   -drive file=/path/to/file.qcow2,if=virtio,format=qcow2 \
+>   -audiodev pipewire,id=audio0 \
+>   -device ich9-intel-hda -device hda-duplex,audiodev=audio0 \
+>   -vga none \
+>   -device virtio-vga \
+>   -display gtk \
+>   -device virtio-keyboard \
+>   -device virtio-tablet \
+>   -chardev stdio,id=dchar0,signal=off \
+>   -serial chardev:dchar0
+> ```
+
 #### (Optional) GPU VFIO Preparation
 
 Enable IOMMU in the kernel command line to prepare the host for discrete GPU passthrough (`vfio-pci`):
