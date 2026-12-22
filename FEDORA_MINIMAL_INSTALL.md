@@ -215,7 +215,7 @@ ADDITIONAL_DEPS=(
   neovim
 )
 
-sudo dnf --setopt=install_weak_deps=0 install --downloadonly "${ADDITIONAL_DEPS[@]}"
+dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${ADDITIONAL_DEPS[@]}"
 # Review the downloaded packages, then install:
 sudo dnf --setopt=install_weak_deps=0 install "${ADDITIONAL_DEPS[@]}" --offline
 ```
@@ -227,7 +227,7 @@ Optional / unclear:
 
 ```bash
 dnf group list --hidden | grep -i font
-sudo dnf --setopt=install_weak_deps=0 group install --downloadonly --assumeno fonts
+dnf --setopt=install_weak_deps=0 group install --downloadonly --assumeno fonts
 sudo dnf --setopt=install_weak_deps=0 group install fonts --offline
 ```
 
@@ -241,7 +241,7 @@ ADDITIONAL_DEPS=(
   rpmfusion-free-release
 )
 
-sudo dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${ADDITIONAL_DEPS[@]}"
+dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${ADDITIONAL_DEPS[@]}"
 # Review the downloaded packages, then install:
 sudo dnf --setopt=install_weak_deps=0 install "${ADDITIONAL_DEPS[@]}" --offline
 ```
