@@ -8,7 +8,7 @@ set -x
 mkdir -p /dev/shm/clones
 cd /dev/shm/clones
 
-for F in nvim-tiny-ide urllib-inspector fedora-setup reeloc10bot
+for F in nvim-tiny-ide urllib-inspector fedora-setup reeloc10bot WaveView
 do
     if [ -d "$F" ]; then
         echo "$F exists, skipping"
