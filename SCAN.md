@@ -15,6 +15,9 @@ Malware and integrity scanning inside an isolated, extracted RPM sysroot on Fedo
 
 ## Layout
 
+> [!CAUTION]
+> Use a dedicated sysroot for clamav to isolate clamav install noise from other packages.
+
 * **Sysroot:** Dedicated extracted RPM directory (`/var/tmp/isolation/sysroot-clamav`)
 * **Signatures:** Provided by `clamav-data.noarch`
 * **Targets:** Mounted read-only (`--ro-bind`) into `bwrap` during scans
