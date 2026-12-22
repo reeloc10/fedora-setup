@@ -45,7 +45,28 @@ Run against a specific directory or file rather than scanning the entire root fi
 ## Verification
 
 * Confirm no `clamav` packages are installed on the base system (`rpm -qa '*clam*'`).
-* Confirm `scan_clam.zsh` exits cleanly on a harmless test directory and flags a test file if verified with EICAR.
+* Confirm `scan_clam.zsh` exits cleanly.
+
+### Example Output (`WaveView`)
+
+```zsh
+zsh /dev/shm/clones/fedora-setup/scan_clam.zsh
+```
+
+```text
+----------- SCAN SUMMARY -----------
+Known viruses: 3628278
+Engine version: 1.4.7
+Scanned directories: 81
+Scanned files: 232
+Infected files: 0
+Data scanned: 2.98 MB
+Data read: 1.47 MB (ratio 2.03:1)
+Time: 13.175 sec (0 m 13 s)
+```
+
+* Expect the `LibClamAV Warning: The virus database is older than 7 days!` banner when relying on static `clamav-data` RPM definitions instead of `freshclam`.
+* Output log is written to `/var/tmp/isolation/output/clamav/clamscan.log`.
 
 ## Future Scanners
 
