@@ -104,7 +104,14 @@ HISTSIZE=100000
 HISTFILESIZE=100000
 ```
 
-### 3. Activate Firewall
+### 3. Adding Non-administrator User
+
+```bash
+sudo useradd twitch1
+sudo passwd twitch1
+```
+
+### 4. Activate Firewall
 
 ```bash
 sudo firewall-cmd --list-all
@@ -146,7 +153,7 @@ sudo firewall-cmd --list-all
 
 - Without `--setopt fedora.metalink='https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch&protocol=https'`, `dnf` may use HTTP and rsync outbound ports to fetch RPMs and repository metadata.
 
-### 4. Install Additional RPMs from Fedora Official Repositories
+### 5. Install Additional RPMs from Fedora Official Repositories
 
 - Verify still offline:
 
@@ -231,7 +238,7 @@ dnf --setopt=install_weak_deps=0 group install --downloadonly --assumeno fonts
 sudo dnf --setopt=install_weak_deps=0 group install fonts --offline
 ```
 
-### 5. (Optional) Enable RPM Fusion (Free) for Media Codecs
+### 6. (Optional) Enable RPM Fusion (Free) for Media Codecs
 
 Install `distribution-gpg-keys` and `rpmfusion-free-release` before requesting `libavcodec-freeworld` or `x264-libs`:
 
@@ -253,7 +260,7 @@ dnf --setopt=install_weak_deps=0 install libavcodec-freeworld x264-libs --downlo
 sudo dnf --setopt=install_weak_deps=0 install libavcodec-freeworld x264-libs --offline
 ```
 
-### 6. (Optional) QEMU
+### 7. (Optional) QEMU
 
 > [!WARNING]
 > Still under testing and subject to changes
