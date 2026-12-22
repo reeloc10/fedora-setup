@@ -2,15 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 reeloc10
 
+set -e
+set -x
+
 SYSROOT="/var/tmp/isolation/sysroot"
 PACKAGES="/var/tmp/isolation/packages"
 
-WAVEVIEW_BASE="/var/tmp/isolation/output/waveview/"
+OUTPUT="/var/tmp/isolation/output"
+WAVEVIEW_BASE="$OUTPUT/waveview/"
 WAVEVIEW_OUTPUT="$WAVEVIEW_BASE/build"
 WAVEVIEW_HOME="$WAVEVIEW_BASE/home"
 WAVEVIEW_SOURCE="/var/tmp/isolation/clones/WaveView"
-
-#  --ro-bind /var/tmp/isolation/sysroot/usr/include /usr/include \
+SV_OUTPUT="$OUTPUT/sv"
 
 bwrap \
   --unshare-all \
@@ -24,6 +27,7 @@ bwrap \
   --ro-bind /bin /bin \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
+  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
   --clearenv \
   --setenv JAVA_HOME /sysroot/usr/lib/jvm/java-25-openjdk \
   --setenv PATH /sysroot/usr/lib/jvm/java-25-openjdk/bin:/sysroot/usr/bin:/bin \
@@ -45,6 +49,7 @@ bwrap \
   --ro-bind /bin /bin \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
+  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
   --clearenv \
   --setenv JAVA_HOME /sysroot/usr/lib/jvm/java-25-openjdk \
   --setenv PATH /sysroot/usr/lib/jvm/java-25-openjdk/bin:/sysroot/usr/bin:/bin \
@@ -60,6 +65,7 @@ bwrap \
   --ro-bind "$XAUTHORITY" /tmp/.Xauthority \
   --ro-bind "$SYSROOT" /sysroot \
   --ro-bind "$WAVEVIEW_OUTPUT" /build \
+  --ro-bind "$SV_OUTPUT" /sv_build \
   --ro-bind /usr/bin /usr/bin \
   --ro-bind /bin /bin \
   --ro-bind /usr/lib64 /usr/lib64 \
