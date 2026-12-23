@@ -349,10 +349,10 @@ env \
     libxshmfence-1.3.2-9.fc45.x86_64 \
     libzstd-1.6.0-1.fc45.i686 \
     libzstd-1.6.0-1.fc45.x86_64 \
-    llvm-filesystem-23.1.6-1.fc45.i686 \
-    llvm-filesystem-23.1.6-1.fc45.x86_64 \
-    llvm-libs-23.1.6-1.fc45.i686 \
-    llvm-libs-23.1.6-1.fc45.x86_64 \
+    llvm-filesystem-23.1.8-2.fc45.i686 \
+    llvm-filesystem-23.1.8-2.fc45.x86_64 \
+    llvm-libs-23.1.8-2.fc45.i686 \
+    llvm-libs-23.1.8-2.fc45.x86_64 \
     lm_sensors-libs-3.6.0-25.fc45.i686 \
     lm_sensors-libs-3.6.0-25.fc45.x86_64 \
     lzo-2.10-17.fc45.i686 \
