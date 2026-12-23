@@ -77,32 +77,9 @@
 
 Enable rpmfusion-nonfree to download steam rpm, and then create a union of repos data from the sysroot and main system to get dependencies list and later auto download them using init_common_extractor.zsh
 
-```bash
-PACKAGES="/var/tmp/isolation/packages"
-SYSROOT="/var/tmp/isolation/sysroot"
-RPM_FILE="rpmfusion-nonfree-release-45.noarch.rpm"
-
-mkdir -p "$PACKAGES" "$SYSROOT"
-cd "$PACKAGES"
-
-env PYTHONPATH=/dev/shm/clones/urllib-inspector/ \
-  python3 /dev/shm/clones/urllib-inspector/urllib_inspector.py \
-  "https://download1.rpmfusion.org/nonfree/fedora/${RPM_FILE}" > "$RPM_FILE"
-
-# Key originated from distribution-gpg-keys
-rpm --root="$SYSROOT" --import "/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-45"
-rpm --root="$SYSROOT" --checksig "$PACKAGES/$RPM_FILE"
-rpm2cpio "$RPM_FILE" | cpio -idmuv -D "$SYSROOT"
-```
-
-- Prepare unified repo data and requirements download:
-
-```bash
-zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh
-
-# Pass it to parse_dnf_install_reqs.py:
-zsh /dev/shm/clones/fedora-setup/repos_unions_sysroot.zsh | /dev/shm/clones/fedora-setup/parse_dnf_install_reqs.py
-```
+See automated scripts:
+1. [nonfree_steam.zsh](https://github.com/reeloc10/fedora-setup/blob/main/games/nonfree_steam.zsh)
+2. [steam.zsh](https://github.com/reeloc10/fedora-setup/blob/main/games/steam.zsh)
 
 > [!IMPORTANT]
 > Sysroot configuration is redundant ; inherit gpg definition from your main dnf.
@@ -132,68 +109,17 @@ dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=
 # localpkg_gpgcheck = 1
 # pkg_gpgcheck = 1
 # repo_gpgcheck = 1
-
-dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=1 --setopt pkg_gpgcheck=1 --setopt repo_gpgcheck=1 --installroot=/var/tmp/isolation/sysroot --releasever=45 --dump-repo-config="rpmfusion-nonfree rpmfusion-nonfree-updates" | grep metalink
-# metalink = https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-45&arch=x86_64
-# metalink = https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-45&arch=x86_64
-
-dnf --setopt gpgcheck=1 --setopt gpgcheck_policy=all --setopt localpkg_gpgcheck=1 --setopt pkg_gpgcheck=1 --setopt repo_gpgcheck=1 --installroot=/var/tmp/isolation/sysroot --releasever=45 --setopt=install_weak_deps=False --setopt=rpmfusion-nonfree.metalink='https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-45&arch=x86_64&protocol=https' --setopt=rpmfusion-nonfree-updates.metalink='https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-45&arch=x86_64&protocol=https' download steam
-# Downloading Packages:
-#  steam-0:1.0.0.87-4.fc45.x86_64
-
-rpm --root="$SYSROOT" --checksig steam-1.0.0.87-4.fc45.x86_64.rpm
-# steam-1.0.0.87-4.fc45.x86_64.rpm: digests signatures OK
 ```
+
 - Replace `vvdec-libs-3.3.0-4.fc45.x86_64` with `vvdec-libs-3.2.0-1.fc45.x86_64` **only if weak dependencies are included**
 - Remove **fdk-aac / openh264** non-free packages
 
+- Removed additional packages for my setup:
+  - `geoclue2 avahi-glib avahi-libs cups-libs cups-filesystem ModemManager-glib`
+
 ```bash
-PACKAGES="/var/tmp/isolation/packages"
-SYSROOT="/var/tmp/isolation/sysroot"
-
-cd "$PACKAGES"
-rpm --root="$SYSROOT" --checksig "steam-1.0.0.87-4.fc45.x86_64.rpm"
-# /var/tmp/isolation/packages/steam-1.0.0.87-4.fc45.x86_64.rpm: digests signatures OK
-
-# Removed additional packages for my setup:
-# geoclue2 avahi-glib avahi-libs cups-libs cups-filesystem ModemManager-glib from `/dev/shm/clones/fedora-setup/games/steam.zsh`
+zsh /dev/shm/clones/fedora-setup/games/nonfree_steam.zsh
 zsh /dev/shm/clones/fedora-setup/games/steam.zsh
-```
-
-- Installing Steam from rpm:
-
-```bash
-# Dry run (--test):
-bwrap \
-  --unshare-all \
-  --uid 0 --gid 0 \
-  --cap-add CAP_SYS_CHROOT \
-  --bind "$SYSROOT" /sysroot \
-  --ro-bind "$PACKAGES" /packages \
-  --proc /proc --dev /dev \
-  --ro-bind /usr /usr \
-  --symlink usr/lib64 /lib64 \
-  --clearenv \
-  --setenv PATH /usr/bin:/bin \
-  rpm --root="/sysroot" --test -ivh --nodeps --noscripts /packages/steam-1.0.0.87-4.fc45.x86_64.rpm
-
-# Actual install:
-bwrap \
-  --unshare-all \
-  --uid 0 --gid 0 \
-  --cap-add CAP_SYS_CHROOT \
-  --bind "$SYSROOT" /sysroot \
-  --ro-bind "$PACKAGES" /packages \
-  --proc /proc --dev /dev \
-  --ro-bind /usr /usr \
-  --symlink usr/lib64 /lib64 \
-  --clearenv \
-  --setenv PATH /usr/bin:/bin \
-  rpm --root="/sysroot" -ivh --nodeps --noscripts /packages/steam-1.0.0.87-4.fc45.x86_64.rpm
-# Verifying...                          ################################# [100%]
-# Preparing...                          ################################# [100%]
-# Updating / installing...
-#    1:steam-1.0.0.87-4.fc45            ################################# [100%]
 ```
 
 > [!CAUTION]
