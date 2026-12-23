@@ -185,6 +185,7 @@ mkdir -p /var/tmp/isolation/output/steam/home
 taskset -c 0-3 bwrap \
   --unshare-all \
   --share-net \
+  --new-session \
   --die-with-parent \
   --ro-bind /usr/lib64 /main/usr/lib64 \
   --symlink usr/bin /bin \
