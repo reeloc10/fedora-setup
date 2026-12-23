@@ -41,6 +41,11 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] **zsh/bash LSP in `fedora-setup` / `nvim-tiny-ide` (`bwrap` + RPM sysroots)**
+  - Using `stubbedev/shell-lsp`
+  - `shell_lsp` integration in `nvim-tiny-ide` (`sh`, `bash`, `zsh` filetypes)
+- [x] **Audit & consolidate Go module overrides and build (`bwrap` + RPM sysroots)**
+  - `stubbedev/shell-lsp` built **offline** successfully
 - [x] System Verilog 2023 (Neovim IDE) - integrate WaveView VCD viewer - forked to https://github.com/reeloc10/WaveView
 - [x] System Verilog 2023 (Neovim IDE) - integrate SystemVerilog files simulator (`yosys-0.67-3.20260713git22c15a7.fc45.x86_64`, paired with `iverilog`/`vvp` in `bwrap`)
 - [x] Functional bwrap Steam client, POC: Halls of Torment(Prelude), native Linux version
