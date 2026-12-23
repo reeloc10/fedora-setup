@@ -7,6 +7,7 @@
 ### Active / In Progress
 
 ### Backlog / Planned
+- [ ] Add `--new-session --unshare-all --die-with-parent` to all bwrap commands
 - [ ] Functional bwrap Steam client, Realm of the Mad God Exalt, Proton, permadeath, online MMO
 - [ ] Functional bwrap Steam client, KORRIDOR, Proton, offline
 - [ ] Functional bwrap Steam client, POC: Ember and Blade Demo, native Linux version
