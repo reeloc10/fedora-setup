@@ -89,6 +89,8 @@ if (( ${#target_rpms[@]} > 0 )); then
   for rpm_file in "${target_rpms[@]}"; do
     if ! bwrap \
            --unshare-all \
+           --new-session \
+           --die-with-parent \
            --uid 0 --gid 0 \
            --cap-add CAP_SYS_CHROOT \
            --bind "${SYSROOT}" /sysroot \
