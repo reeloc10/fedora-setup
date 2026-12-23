@@ -290,7 +290,11 @@ After file creation:
 
 Download from Steam.
 
-On a CPU-only system, only 852x480 is available to allow minimal FPS.
+On a CPU-only system, consider 852x480 to allow minimal FPS.
+
+Possible Steam launch options:
+- `--windowed --resolution 852x480`
+- `--windowed --resolution 1280x720`
 
 Free demo available for `Steam OS + Linux`
 
