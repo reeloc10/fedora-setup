@@ -23,6 +23,9 @@ set -x
 # New device
 # Small phone, Additional Settings -> Graphical : Software , 2 GB RAM
 
+# Known issue:
+# `HelloWorldOffline` (`org.reeloc10.helloworld`) exits immediately on the API 37.0 (`x86_64`, non-Play) Small Phone AVD under software-rendered VM conditions (`ps -A` returns empty).
+
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
