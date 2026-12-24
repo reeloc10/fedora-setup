@@ -13,6 +13,13 @@ set -x
 # No errors detected in compressed data of gradle-9.6.0-bin.zip.
 # Copy gradle-9.6.0-bin.zip to /var/tmp/isolation/sysroot_android_studio_cache/.gradle/wrapper/dists/gradle-9.6.0-bin/42k10rwplmzkhuboz9kdazi7s/
 
+# For a bwrap terminal, use `alt-F12` in Android Studio
+
+# Android SDK Platform: Android 17.0 ("CinnamonBun"), API 37.0
+# Emulator system image: Intel x86_64 Atom System Image API 37.0 (rev 6)
+# Installed via Android Studio SDK Manager (non-Play, no Google APIs)
+# 864.3 MB
+
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
@@ -72,6 +79,7 @@ fi
 if [[ "${SDK_SETUP:-}" == "1" ]]; then
   NET_ARGS+=(--ro-bind /etc/pki/ca-trust /etc/pki/ca-trust)
   NET_ARGS+=(--ro-bind /etc/ssl /etc/ssl)
+  NET_ARGS+=(--ro-bind /etc/pki/java /etc/pki/java)
 fi
 
 if [[ ! -e "$SYSROOT/lib64/libgcc_s.so.1" ]]; then
@@ -115,6 +123,9 @@ bwrap \
   --setenv JAVA_HOME /sysroot/usr/lib/jvm/java-25-openjdk \
   --setenv PATH /sysroot/usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
+   --setenv SSL_CERT_FILE /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+   --setenv SSL_CERT_DIR /etc/pki/ca-trust/extracted/pem \
+   --setenv GRADLE_OPTS "-Djavax.net.ssl.trustStore=/etc/pki/ca-trust/extracted/java/cacerts -Djavax.net.ssl.trustStorePassword=changeit" \
   /opt/android-studio/bin/studio.sh
 
 # Plausible log file:
