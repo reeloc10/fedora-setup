@@ -8,11 +8,15 @@ set -x
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
+ANDROID_SDK_DIR="/var/tmp/isolation/sysroot_android_studio_sdk"
+UPDATES_XML="$ANDROID_STUDIO_CACHE/.config/Google/AndroidStudio2026.2.3/options/updates.xml"
 script_name=${0:t}
 script_dir=${0:A:h}
+CHECKER_PY="$script_dir/check_updates_xml.py"
 
 mkdir -p "$ANDROID_STUDIO_CACHE"
 mkdir -p "$ANDROID_STUDIO_DIR/jbr"
+mkdir -p "$ANDROID_SDK_DIR"
 
 # Fresh HelloWorldOffline sample
 if [[ -z "${FRESH_SAMPLE:-}" ]]; then
@@ -23,6 +27,45 @@ else
   echo "Fresh sample installed"
 fi
 
+
+gate_android_studio_net() {
+  local xml_path="$UPDATES_XML"
+  local checker_py="$CHECKER_PY"
+
+  NET_ARGS=()
+
+  if [[ ! -r "$xml_path" || ! -r "$checker_py" ]]; then
+    echo "WARNING: missing updates.xml or checker; blocking network" >&2
+    SDK_SETUP=0
+    return 1
+  fi
+
+  if python3 "$checker_py" "$xml_path" >/dev/null 2>&1; then
+    if [[ "${SDK_SETUP:-0}" == "1" ]]; then
+      NET_ARGS+=(--share-net)
+      [[ -e /etc/resolv.conf ]] && NET_ARGS+=(--ro-bind /etc/resolv.conf /etc/resolv.conf)
+    fi
+    return 0
+  fi
+
+  echo "WARNING: updates.xml invalid or automatic checks not 'false'; blocking network" >&2
+  SDK_SETUP=0
+  return 1
+}
+
+NET_ARGS=()
+# Offline by default (blocks --share-net unless updates.xml checks are false AND SDK_SETUP=1)
+if gate_android_studio_net ; then
+  echo "Updates disabled; SDK_SETUP=${SDK_SETUP:-0} controls network"
+else
+  echo "Updates not verified as disabled; forcing offline"
+fi
+
+if [[ "${SDK_SETUP:-}" == "1" ]]; then
+  NET_ARGS+=(--ro-bind /etc/pki/ca-trust /etc/pki/ca-trust)
+  NET_ARGS+=(--ro-bind /etc/ssl /etc/ssl)
+fi
+
 bwrap \
   --unshare-all \
   --new-session \
@@ -31,7 +74,9 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /opt \
+  "${NET_ARGS[@]}" \
   --bind "$ANDROID_STUDIO_CACHE" "$HOME" \
+  --bind "$ANDROID_SDK_DIR" /opt/android-sdk \
   --ro-bind /tmp/.X11-unix /tmp/.X11-unix \
   --ro-bind "$XAUTHORITY" /tmp/.Xauthority \
   --ro-bind "$ANDROID_STUDIO_DIR" /opt/android-studio \
@@ -52,6 +97,8 @@ bwrap \
   --setenv DISPLAY "${DISPLAY:-:0}" \
   --setenv XAUTHORITY /tmp/.Xauthority \
   --setenv STUDIO_JDK /sysroot/usr/lib/jvm/java-25-openjdk \
+  --setenv ANDROID_HOME /opt/android-sdk \
+  --setenv ANDROID_SDK_ROOT /opt/android-sdk \
   --setenv JAVA_HOME /sysroot/usr/lib/jvm/java-25-openjdk \
   --setenv PATH /sysroot/usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
