@@ -94,6 +94,7 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /opt \
+  --dev-bind /dev/kvm /dev/kvm \
   "${NET_ARGS[@]}" \
   --bind "$ANDROID_STUDIO_CACHE" "$HOME" \
   --bind "$ANDROID_SDK_DIR" /opt/android-sdk \
