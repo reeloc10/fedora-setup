@@ -45,8 +45,8 @@ for pkg in "${reqs[@]}"; do
   else
     echo "Downloading ${pkg}"
     dnf \
-      --setopt="fedora.metalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-\$releasever&arch=\$basearch&protocol=https" \
-      --setopt="updates.metalink=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f\$releasever&arch=\$basearch&protocol=https" \
+      --setopt="fedora.metalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-45&arch=x86_64&protocol=https" \
+      --setopt="updates.metalink=https://mirrors.fedoraproject.org/metalink?repo=updates-released-f45&arch=x86_64&protocol=https" \
       --setopt="install_weak_deps=0" \
       download "$pkg"
   fi
