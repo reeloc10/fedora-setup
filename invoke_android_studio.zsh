@@ -11,6 +11,7 @@ ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
 script_name=${0:t}
 
 mkdir -p "$ANDROID_STUDIO_CACHE"
+mkdir -p "$ANDROID_STUDIO_DIR/jbr"
 
 bwrap \
   --unshare-all \
@@ -25,6 +26,7 @@ bwrap \
   --ro-bind "$XAUTHORITY" /tmp/.Xauthority \
   --ro-bind "$ANDROID_STUDIO_DIR" /opt/android-studio \
   --ro-bind "$SYSROOT" /sysroot \
+  --ro-bind "$SYSROOT/usr/lib/jvm/java-25-openjdk" /opt/android-studio/jbr \
   --ro-bind /usr/lib64 /usr/lib64 \
   --ro-bind /lib64 /lib64 \
   --ro-bind /usr/bin /usr/bin \
@@ -44,5 +46,8 @@ bwrap \
   --setenv PATH /sysroot/usr/lib/jvm/java-25-openjdk/bin:/usr/bin:/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64:/lib64 \
   /opt/android-studio/bin/studio.sh
+
+# Plausible log file:
+# "$ANDROID_STUDIO_CACHE/.cache/Google/AndroidStudio2026.2.3/log/idea.log"
 
 echo "$script_name completed"
