@@ -20,6 +20,9 @@ set -x
 # Installed via Android Studio SDK Manager (non-Play, no Google APIs)
 # 864.3 MB
 
+# New device
+# Small phone, Additional Settings -> Graphical : Software , 2 GB RAM
+
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
