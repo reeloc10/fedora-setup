@@ -1,9 +1,9 @@
-// File: app/build.gradle.kts
+// File: build.gradle.kts
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 reeloc10
 
 plugins {
-    id("com.android.application") version "8.7.0" apply false
+    id("com.android.application")
 }
 
 android {
@@ -16,5 +16,16 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 }
