@@ -5,6 +5,14 @@
 set -euo pipefail
 set -x
 
+# Downloading gradle dependency example (manually)
+# python3 urllib_inspector.py https://services.gradle.org/distributions/gradle-9.6.0-bin.zip > gradle-9.6.0-bin.zip
+# ... follow redirection urls
+# unzip -t gradle-9.6.0-bin.zip
+# ...
+# No errors detected in compressed data of gradle-9.6.0-bin.zip.
+# Copy gradle-9.6.0-bin.zip to /var/tmp/isolation/sysroot_android_studio_cache/.gradle/wrapper/dists/gradle-9.6.0-bin/42k10rwplmzkhuboz9kdazi7s/
+
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
