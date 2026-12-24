@@ -9,9 +9,19 @@ SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
 script_name=${0:t}
+script_dir=${0:A:h}
 
 mkdir -p "$ANDROID_STUDIO_CACHE"
 mkdir -p "$ANDROID_STUDIO_DIR/jbr"
+
+# Fresh HelloWorldOffline sample
+if [[ -z "${FRESH_SAMPLE:-}" ]]; then
+  echo "Fresh sample skipped"
+else
+  rm -rf "$ANDROID_STUDIO_CACHE/projects/HelloWorldOffline"
+  cp -r "$script_dir/android_sample" "$ANDROID_STUDIO_CACHE/projects/HelloWorldOffline"
+  echo "Fresh sample installed"
+fi
 
 bwrap \
   --unshare-all \
