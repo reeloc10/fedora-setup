@@ -50,7 +50,7 @@ def main() -> int:
     pkg_block = " \\\n".join(pkg_lines)
 
     output = (
-        f"# File: games/{first_name}.zsh\n"
+        f"# File: init_{first_name}.zsh\n"
         f"# SPDX-License-Identifier: Apache-2.0\n"
         f"# Copyright 2026 reeloc10\n"
         f"\n"
