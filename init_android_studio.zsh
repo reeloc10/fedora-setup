@@ -25,6 +25,25 @@ printf '%s  %s\n' "$ANDROID_STUDIO_CHECKSUM" "$ARCHIVE" | sha256sum -c --strict 
 mkdir -p "$SYSROOT"
 tar -xzf "$ARCHIVE" -C "$SYSROOT"
 
-# Status: reviewing "$SYSROOT/android-studio/license, $SYSROOT/android-studio/jbr/legal"
+# Trimming bundled JDK for audit cleanup - using LTS openjdk 25 included in Fedora 45
+target="$SYSROOT/android-studio/jbr"
+
+case "$target" in
+  ""|"/"|"/var"|"/var/tmp"|"/var/tmp/isolation"|"/var/tmp/isolation/sysroot_android_studio"|"/var/tmp/isolation/sysroot_android_studio/android-studio")
+    print -u2 "refusing unsafe jbr path: '$target'"
+    exit 1
+    ;;
+esac
+
+if [[ -L "$target" ]]; then
+  rm -f -- "$target"
+elif [[ -d "$target" ]]; then
+  rm -rf -- "$target"
+fi
+
+echo "Removed $SYSROOT/android-studio/jbr"
+
+# Status: reviewing "$SYSROOT/android-studio/license"
+#   "$SYSROOT/android-studio/jbr/legal" has been trimmed
 
 echo "Completed successfully"
