@@ -20,8 +20,14 @@ set -x
 # Installed via Android Studio SDK Manager (non-Play, no Google APIs)
 # 864.3 MB
 
+# Gradle offline mode toggle
+# View -> Plugins -> Gradle , 'Cloud' icon
+
 # New device
 # Small phone, Additional Settings -> Graphical : Software , 2 GB RAM
+
+# Working:
+# Sample compile passed
 
 # Known issue:
 # `HelloWorldOffline` (`org.reeloc10.helloworld`) exits immediately on the API 37.0 (`x86_64`, non-Play) Small Phone AVD under software-rendered VM conditions (`ps -A` returns empty).
