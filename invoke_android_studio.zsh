@@ -74,6 +74,10 @@ if [[ "${SDK_SETUP:-}" == "1" ]]; then
   NET_ARGS+=(--ro-bind /etc/ssl /etc/ssl)
 fi
 
+if [[ ! -e "$SYSROOT/lib64/libgcc_s.so.1" ]]; then
+  touch "$SYSROOT/lib64/libgcc_s.so.1"
+fi
+
 bwrap \
   --unshare-all \
   --new-session \
@@ -100,6 +104,7 @@ bwrap \
   --ro-bind /usr/share/crypto-policies /usr/share/crypto-policies \
   --ro-bind /etc/fonts /etc/fonts \
   --ro-bind /usr/share/fonts /usr/share/fonts \
+  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
   --clearenv \
   --setenv HOME "$HOME" \
   --setenv DISPLAY "${DISPLAY:-:0}" \
