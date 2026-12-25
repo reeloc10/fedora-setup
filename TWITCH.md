@@ -67,6 +67,7 @@ cp -rv ~/.config/obs-studio /var/tmp/obs-sandbox/output/.config/obs-studio
 ```bash
 taskset -c 4-5 bwrap \
   --unshare-all --share-net \
+  --new-session \
   --die-with-parent \
   --dev /dev \
   --proc /proc \
