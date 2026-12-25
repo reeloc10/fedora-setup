@@ -68,6 +68,9 @@ Confirm `/dev/sdX` no longer appears in `lsblk` before physically unplugging the
 2. Open the UEFI/BIOS one-time boot menu (typically `F11` on MSI boards, `F12`, `Esc`, or `Del`).
 3. Select the **UEFI** entry for the USB drive to launch the Fedora Server installer.
 
+> [!TIP]
+> Troubleshooting: if you get empty `grub>` prompt, you may have installed the iso to `/dev/sdX1` instead of `/dev/sdX`
+
 ## Server Configuration
 
 > [!TIP]
@@ -77,7 +80,7 @@ Confirm `/dev/sdX` no longer appears in `lsblk` before physically unplugging the
 2. Installation Source: auto-detected
 3. Root account is disabled
 4. Create an administrator user
-5. Standard only
+5. Custom Fedora workstation, `Standard` only
 
 ## Post Install
 
@@ -182,6 +185,9 @@ sudo dnf config-manager setopt pkg_gpgcheck=1
 sudo dnf config-manager setopt repo_gpgcheck=1
 ```
 
+> [!CAUTION]
+> It is best to enable GPG while still **offline**
+
 - Remove unrequired packages:
 
 ```bash
@@ -191,6 +197,17 @@ sudo dnf remove sssd-client sssd-common bluez
 - Remove any installed by default `*firmware.noarch` packages you do not need to reduce future upgrades
   - Will be evident in a future `dnf upgrade`
 
+- Upgrade before new packages install:
+
+```bash
+# Dry run
+dnf --setopt=install_weak_deps=0 upgrade --downloadonly --assumeno
+# Review the upgrade and see it matches your expectations
+
+sudo dnf --setopt=install_weak_deps=0 upgrade --offline
+```
+> [!TIP]
+> The http redirect links should time out if the firewall is functional
 
 - Install additional Desktop support (GNOME):
 
@@ -272,11 +289,14 @@ Install a minimal QEMU setup without `libvirt` or extra architecture emulators:
 >
 > - **Security:** It exposes the host GPU driver stack to untrusted 3D command streams parsed inside the QEMU process, significantly expanding the attack surface for VM-escape and memory-corruption vulnerabilities.
 > - **Effectiveness:** It adds overhead and driver quirks without delivering native Vulkan/3D performance or compatibility.
->
-> Use standard `virtio-vga` for software-only VMs, or full `vfio-pci` GPU passthrough when hardware 3D acceleration is needed.
+
+> [!CAUTION]
+> virtio-vga does not exist for `qemu 11.1.4`. New option `TBD`.
+> Use standard `TBD` for software-only VMs, or full `vfio-pci` GPU passthrough when hardware 3D acceleration is needed.
 
 ```bash
 QEMU_DEPS=(
+  qemu-img
   qemu-system-x86-core
   qemu-ui-gtk
   qemu-audio-pipewire
@@ -287,19 +307,6 @@ dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${QEMU_DEPS[
 # Review the transaction, then stage for next boot:
 sudo dnf --setopt=install_weak_deps=0 install "${QEMU_DEPS[@]}" --offline
 ```
-
-> [!IMPORTANT]
-> Ensure your user belongs to the `kvm` group (required for rootless `/dev/kvm` and `/dev/vfio/*` access):
-
-```bash
-groups | grep -w kvm
-
-# If missing:
-sudo usermod -aG kvm twitch1
-```
-
-> [!IMPORTANT]
-> Group changes only take effect after reboot.
 
 > [!TIP]
 > Suggested qemu command line
@@ -314,7 +321,7 @@ sudo usermod -aG kvm twitch1
 >   -audiodev pipewire,id=audio0 \
 >   -device ich9-intel-hda -device hda-duplex,audiodev=audio0 \
 >   -vga none \
->   -device virtio-vga \
+>   -device TBD \
 >   -display gtk \
 >   -device virtio-keyboard \
 >   -device virtio-tablet \
