@@ -28,9 +28,12 @@ set -x
 
 # Working:
 # Sample compile passed
+# Install and run passed
 
-# Known issue:
-# `HelloWorldOffline` (`org.reeloc10.helloworld`) exits immediately on the API 37.0 (`x86_64`, non-Play) Small Phone AVD under software-rendered VM conditions (`ps -A` returns empty).
+# Debug session:
+# ~/Android/Sdk/platform-tools/adb logcat -c
+# ~/Android/Sdk/platform-tools/adb shell am start -W -n org.reeloc10.helloworld/.MainActivity
+# ~/Android/Sdk/platform-tools/adb logcat -b crash -d
 
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
