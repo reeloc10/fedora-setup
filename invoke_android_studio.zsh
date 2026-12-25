@@ -35,6 +35,9 @@ set -x
 # ~/Android/Sdk/platform-tools/adb shell am start -W -n org.reeloc10.helloworld/.MainActivity
 # ~/Android/Sdk/platform-tools/adb logcat -b crash -d
 
+# Tips
+# - Sync files (may rebuild) to avoid possible unclear diagnostics after file edits
+
 SYSROOT="/var/tmp/isolation/sysroot"
 ANDROID_STUDIO_DIR="/var/tmp/isolation/sysroot_android_studio/android-studio"
 ANDROID_STUDIO_CACHE="/var/tmp/isolation/sysroot_android_studio_cache"
