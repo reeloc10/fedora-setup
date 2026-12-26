@@ -244,6 +244,25 @@ dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${ADDITIONAL
 sudo dnf --setopt=install_weak_deps=0 install "${ADDITIONAL_DEPS[@]}" --offline
 ```
 
+> [!IMPORTANT]
+>
+> To change boot from console to UI after installation:
+> ```bash
+> systemctl get-default
+> # multi-user.target
+> systemctl status gdm
+> # Inactive
+> sudo systemctl set-default graphical.target
+> # Reboot system
+> ```
+>
+> To activate middle mouse button paste:
+> ```bash
+> gsettings get org.gnome.desktop.interface gtk-enable-primary-paste
+> # false
+> gsettings set org.gnome.desktop.interface gtk-enable-primary-paste true
+> ```
+
 Optional / unclear:
 - `gnome-backgrounds` (omit unless you want stock wallpapers)
 
