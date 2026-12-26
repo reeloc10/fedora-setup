@@ -291,8 +291,11 @@ Install a minimal QEMU setup without `libvirt` or extra architecture emulators:
 > - **Effectiveness:** It adds overhead and driver quirks without delivering native Vulkan/3D performance or compatibility.
 
 > [!CAUTION]
-> virtio-vga does not exist for `qemu 11.1.4`. New option `TBD`.
-> Use standard `TBD` for software-only VMs, or full `vfio-pci` GPU passthrough when hardware 3D acceleration is needed.
+> `qemu-device-display-virtio-gpu-pci` provides `virtio-gpu-pci` (no VGA BIOS fallback); `virtio-vga` is in `qemu-device-display-virtio-vga`.
+>
+> Use standard `virtio-gpu-pci` for software-only VMs, or full `vfio-pci` GPU passthrough when hardware 3D acceleration is needed.
+>
+> On a BIOS guest with `virtio-gpu-pci`, pre-boot/GRUB output will not appear in the GUI window; use serial (`dchar0`) or a one-off `virtio-vga` override.
 
 ```bash
 QEMU_DEPS=(
@@ -301,6 +304,7 @@ QEMU_DEPS=(
   qemu-ui-gtk
   qemu-audio-pipewire
   edk2-ovmf
+  qemu-device-display-virtio-gpu-pci
 )
 
 dnf --setopt=install_weak_deps=0 install --downloadonly --assumeno "${QEMU_DEPS[@]}"
@@ -321,13 +325,73 @@ sudo dnf --setopt=install_weak_deps=0 install "${QEMU_DEPS[@]}" --offline
 >   -audiodev pipewire,id=audio0 \
 >   -device ich9-intel-hda -device hda-duplex,audiodev=audio0 \
 >   -vga none \
->   -device TBD \
+>   -device virtio-gpu-pci \
 >   -display gtk \
 >   -device virtio-keyboard \
 >   -device virtio-tablet \
 >   -chardev stdio,id=dchar0,signal=off \
 >   -serial chardev:dchar0
 > ```
+
+#### QEMU Display & GRUB Visibility Notes (Fedora 45 Guest)
+
+##### Summary
+- Display device: `-vga none -device virtio-gpu-pci` (no `edid` needed; dynamic resize works).
+- Guest firmware: Legacy BIOS (no EFI variables under `/sys/firmware/efi`).
+- GRUB menu: Hidden from the graphical window because `virtio-gpu-pci` provides no VGA BIOS fallback; use a serial console or a one-off VGA override when kernel selection is needed.
+
+##### Host & Guest State
+- PCI transport: `00:05.0` (`Red Hat, Inc. Virtio 1.0 GPU [1af4:1050]`) bound to `virtio-pci` (`lspci -nnk`).
+- DRM/KMS: `virtio_gpu` loaded (`lsmod`), exposing `/dev/dri/card0` and `/dev/dri/renderD128`.
+
+##### Verification Commands
+- `[ -d /sys/firmware/efi ] && echo UEFI || echo BIOS` -> `BIOS`
+- `lsmod | grep -i virtio; ls -l /dev/dri/`
+
+```bash
+lspci -nnk | grep -A3 -iE 'vga|display'
+# 00:05.0 Display controller [0380]: Red Hat, Inc. Virtio 1.0 GPU [1af4:1050] (rev 01)
+#   Subsystem: Red Hat, Inc. QEMU [1af4:1100]
+#   Kernel driver in use: virtio-pci
+#   Kernel modules: virtio_pci
+lsmod | grep -i virtio; ls -l /dev/dri/
+virtio_gpu            131072  2
+virtio_dma_buf         12288  1 virtio_gpu
+virtio_input           20480  0
+...
+ ... by-path
+ ... card0
+ ... renderD128
+```
+
+##### Workarounds for Kernel Selection
+- Console/debug access: serial console (`-chardev stdio,id=dchar0,signal=off -serial chardev:dchar0`)
+- Use legacy `virtio-vga`, provided by `qemu-device-display-virtio-vga`.
+
+##### 1. Configure GRUB in the Fedora 45 guest
+
+Edit `/etc/default/grub` to wire GRUB's input/output to the serial UART as well as the console:
+
+```txt
+GRUB_TERMINAL_INPUT="serial console"
+GRUB_TERMINAL_OUTPUT="serial console"
+GRUB_SERIAL_COMMAND="serial --speed=115200 --unit=0 --word=8 --parity=no --stop=1"
+```
+
+> [!NOTE]
+> GRUB_TERMINAL_OUTPUT="serial console" is replacing GRUB_TERMINAL_OUTPUT="console"
+
+##### 2. Regenerate grub.cfg and clear auto-hide
+
+```bash
+sudo grub2-editenv - unset menu_auto_hide
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+```
+Verification:
+```bash
+grep -E 'serial|terminal_' /boot/grub2/grub.cfg
+# shows serial initialized and included in terminal_input / terminal_output.
+```
 
 #### (Optional) GPU VFIO Preparation
 
