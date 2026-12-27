@@ -24,9 +24,17 @@ function M.new(opts)
     stdout = uv.new_pipe(false),
     stderr = uv.new_pipe(false),
     handle = nil,
+    handle_closed = false,
     timer = uv.new_timer(),
     closed = false,
   }
+
+  local function close_handle()
+    if self.handle and not self.handle_closed and not self.handle:is_closing() then
+      self.handle_closed = true
+      self.handle:close()
+    end
+  end
 
   local function feed(chunk)
     self.buf = self.buf .. chunk
@@ -84,6 +92,7 @@ function M.new(opts)
       args = self.args,
       stdio = { self.stdin, self.stdout, self.stderr },
     }, function(code, signal)
+      close_handle()
       self.on_exit(code, signal)
     end)
 
@@ -93,6 +102,7 @@ function M.new(opts)
       return false
     end
     self.handle = handle
+    self.handle_closed = false
 
     self.stdout:read_start(function(err, data)
       if err then
@@ -127,9 +137,10 @@ function M.new(opts)
         pipe:close()
       end
     end
-    if force_kill and self.handle and not self.handle:is_closing() then
+    if force_kill and self.handle and not self.handle_closed and not self.handle:is_closing() then
       self.handle:kill("sigterm")
     end
+    close_handle()
   end
 
   return self

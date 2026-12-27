@@ -20,10 +20,26 @@ function M.new()
       lines[#lines + 1] = string.format("  #%d %s (%s:%d)", i - 1, f.name or "?", src, f.line or 0)
     end
 
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = "VARIABLES:"
+    local locals = {}
+    local registers = {}
     for _, v in ipairs(snap.variables or {}) do
+      if v.is_registers then
+        registers[#registers + 1] = v
+      elseif not v.is_internal then
+        locals[#locals + 1] = v
+      end
+    end
+
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = "LOCALS:"
+    for _, v in ipairs(locals) do
       lines[#lines + 1] = string.format("  %s = %s (%s)", v.name or "?", v.value or "", v.type or "")
+    end
+
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = "REGISTERS:"
+    for _, v in ipairs(registers) do
+      lines[#lines + 1] = string.format("  %s = %s", v.name or "?", v.value or "")
     end
 
     vim.schedule(function()

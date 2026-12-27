@@ -6,6 +6,16 @@ local Transport = require("dap_transport")
 
 local M = {}
 
+local function is_register_scope(scope_name)
+  if type(scope_name) ~= "string" then return false end
+  return scope_name:lower():find("register", 1, true) ~= nil
+end
+
+local function is_internal_var(var)
+  local hint = var and var.presentationHint
+  return hint and hint.visibility == "internal"
+end
+
 function M.new(opts)
   local self = {
     adapter_id = opts.adapter_id or "lldb-dap",
@@ -14,11 +24,13 @@ function M.new(opts)
     state = "idle",
     locals_ready = false,
     disconnecting = false,
+    last_exit = nil,
     threads = {},
     frames = {},
     scopes = {},
     variables = {},
     pending_scopes = {},
+    active_scope = nil,
     launch_args = nil,
     breakpoints = nil,
     transport = nil,
@@ -29,6 +41,7 @@ function M.new(opts)
       state = self.state,
       locals_ready = self.locals_ready,
       disconnecting = self.disconnecting,
+      last_exit = self.last_exit,
       threads = self.threads,
       frames = self.frames,
       scopes = self.scopes,
@@ -43,16 +56,19 @@ function M.new(opts)
     self.scopes = {}
     self.variables = {}
     self.pending_scopes = {}
+    self.active_scope = nil
   end
 
   local function drain_scopes()
     local next_scope = table.remove(self.pending_scopes, 1)
     if not next_scope then
+      self.active_scope = nil
       self.locals_ready = true
       self.state = "stopped"
       emit()
       return
     end
+    self.active_scope = next_scope
     self.transport:send("variables", { variablesReference = next_scope.variablesReference })
   end
 
@@ -100,8 +116,16 @@ function M.new(opts)
       emit()
       drain_scopes()
     elseif msg.command == "variables" then
+      local scope_name = self.active_scope and self.active_scope.name or ""
+      local reg_scope = is_register_scope(scope_name)
       local vars = (msg.body and msg.body.variables) or {}
-      vim.list_extend(self.variables, vars)
+      for _, v in ipairs(vars) do
+        local entry = vim.tbl_extend("keep", {}, v)
+        entry.scope_name = scope_name
+        entry.is_registers = reg_scope or is_register_scope(v.name)
+        entry.is_internal = is_internal_var(v)
+        table.insert(self.variables, entry)
+      end
       emit()
       drain_scopes()
     elseif msg.command == "disconnect" then
@@ -137,6 +161,7 @@ function M.new(opts)
       end
     end,
     on_exit = function(code, signal)
+      self.last_exit = { code = code, signal = signal }
       self.on_log(string.format("adapter exited: code=%d signal=%d", code, signal))
     end,
   })
@@ -146,6 +171,7 @@ function M.new(opts)
     self.breakpoints = session_opts.breakpoints or { { name = "main" } }
     reset_stop_state()
     self.disconnecting = false
+    self.last_exit = nil
     self.state = "starting"
     emit()
 
