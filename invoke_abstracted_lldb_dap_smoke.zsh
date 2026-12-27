@@ -23,5 +23,4 @@ bwrap \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64 \
   --setenv LUA_PATH "/fedora-setup/?.lua;;" \
   nvim -u NONE --headless \
-    -c 'lua package.path = "/fedora-setup/?.lua;" .. package.path' \
     -c 'luafile /fedora-setup/run_abstracted_lldb_dap_smoke.lua'
