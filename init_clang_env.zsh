@@ -20,6 +20,7 @@ clang_reqs=(
   clang-23.1.8-2.fc45.x86_64
   clang-libs-23.1.8-2.fc45.x86_64
   clang-resource-filesystem-23.1.8-2.fc45.x86_64
+  clang-tools-extra-23.1.8-2.fc45.x86_64
   gcc-16.2.1-3.fc45.x86_64
   glibc-2.44-3.fc45.x86_64
   glibc-devel-2.44-3.fc45.x86_64
