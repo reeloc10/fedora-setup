@@ -1,0 +1,182 @@
+-- File: dap_client.lua
+-- SPDX-License-Identifier: Apache-2.0
+-- Copyright 2026 reeloc10
+
+local Transport = require("dap_transport")
+
+local M = {}
+
+function M.new(opts)
+  local self = {
+    adapter_id = opts.adapter_id or "lldb-dap",
+    on_snapshot = opts.on_snapshot or function() end,
+    on_log = opts.on_log or function() end,
+    state = "idle",
+    locals_ready = false,
+    disconnecting = false,
+    threads = {},
+    frames = {},
+    scopes = {},
+    variables = {},
+    pending_scopes = {},
+    launch_args = nil,
+    breakpoints = nil,
+    transport = nil,
+  }
+
+  local function emit()
+    self.on_snapshot({
+      state = self.state,
+      locals_ready = self.locals_ready,
+      disconnecting = self.disconnecting,
+      threads = self.threads,
+      frames = self.frames,
+      scopes = self.scopes,
+      variables = self.variables,
+    })
+  end
+
+  local function reset_stop_state()
+    self.locals_ready = false
+    self.threads = {}
+    self.frames = {}
+    self.scopes = {}
+    self.variables = {}
+    self.pending_scopes = {}
+  end
+
+  local function drain_scopes()
+    local next_scope = table.remove(self.pending_scopes, 1)
+    if not next_scope then
+      self.locals_ready = true
+      self.state = "stopped"
+      emit()
+      return
+    end
+    self.transport:send("variables", { variablesReference = next_scope.variablesReference })
+  end
+
+  local function handle_response(msg)
+    self.on_log(string.format("<<< RESPONSE [%s] success=%s", msg.command, tostring(msg.success)))
+    if not msg.success then
+      self.state = "error"
+      self.on_log(vim.inspect(msg))
+      emit()
+      return
+    end
+
+    if msg.command == "initialize" then
+      self.transport:send("launch", self.launch_args)
+      self.transport:send("setFunctionBreakpoints", { breakpoints = self.breakpoints or {} })
+      self.transport:send("configurationDone", {})
+    elseif msg.command == "threads" then
+      self.threads = (msg.body and msg.body.threads) or {}
+      emit()
+      if self.threads[1] then
+        self.transport:send("stackTrace", { threadId = self.threads[1].id, startFrame = 0, levels = 8 })
+      else
+        self.locals_ready = true
+        emit()
+      end
+    elseif msg.command == "stackTrace" then
+      self.frames = (msg.body and msg.body.stackFrames) or {}
+      emit()
+      if self.frames[1] and self.frames[1].id then
+        self.transport:send("scopes", { frameId = self.frames[1].id })
+      else
+        self.locals_ready = true
+        emit()
+      end
+    elseif msg.command == "scopes" then
+      local list = (msg.body and msg.body.scopes) or {}
+      self.scopes = list
+      self.pending_scopes = {}
+      self.variables = {}
+      for _, sc in ipairs(list) do
+        if sc.variablesReference and sc.variablesReference > 0 then
+          table.insert(self.pending_scopes, sc)
+        end
+      end
+      emit()
+      drain_scopes()
+    elseif msg.command == "variables" then
+      local vars = (msg.body and msg.body.variables) or {}
+      vim.list_extend(self.variables, vars)
+      emit()
+      drain_scopes()
+    elseif msg.command == "disconnect" then
+      self.state = "disconnected"
+      emit()
+    end
+  end
+
+  local function handle_event(msg)
+    self.on_log(string.format("<<< EVENT %s", msg.event))
+    if msg.event == "stopped" then
+      reset_stop_state()
+      self.state = "stopped"
+      emit()
+      self.transport:send("threads", {})
+    elseif msg.event == "terminated" or msg.event == "exited" then
+      if self.state ~= "disconnected" and not self.disconnecting then
+        self.state = "exited"
+        emit()
+      end
+    end
+  end
+
+  self.transport = Transport.new({
+    cmd = assert(opts.cmd, "cmd required"),
+    args = opts.args or {},
+    on_log = self.on_log,
+    on_message = function(msg)
+      if msg.type == "response" then
+        handle_response(msg)
+      elseif msg.type == "event" then
+        handle_event(msg)
+      end
+    end,
+    on_exit = function(code, signal)
+      self.on_log(string.format("adapter exited: code=%d signal=%d", code, signal))
+    end,
+  })
+
+  function self:start(session_opts, timeout_ms)
+    self.launch_args = assert(session_opts.launch, "launch args required")
+    self.breakpoints = session_opts.breakpoints or { { name = "main" } }
+    reset_stop_state()
+    self.disconnecting = false
+    self.state = "starting"
+    emit()
+
+    if not self.transport:start(timeout_ms) then
+      self.state = "error"
+      emit()
+      return
+    end
+    self.transport:send("initialize", {
+      clientID = "tiny-dap-client",
+      adapterID = self.adapter_id,
+      pathFormat = "path",
+      linesStartAt1 = true,
+      columnsStartAt1 = true,
+    })
+  end
+
+  function self:disarm_timeout()
+    self.transport:disarm_timeout()
+  end
+
+  function self:disconnect(terminate)
+    self.disconnecting = true
+    self.transport:send("disconnect", { terminateDebuggee = terminate ~= false })
+  end
+
+  function self:stop(force_kill)
+    self.transport:close(force_kill)
+  end
+
+  return self
+end
+
+return M
