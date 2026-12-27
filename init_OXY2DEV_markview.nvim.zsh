@@ -7,10 +7,12 @@ set -x
 
 SYSROOT="/var/tmp/isolation/sysroot"
 PACKAGES="/var/tmp/isolation/packages"
-OUTPUT="/var/tmp/isolation/output"
+OUTPUT_HOME="/var/tmp/isolation/output/OXY2DEV_markview/home"
 
 CLONED_FOLDER="/var/tmp/clones/markview.nvim"
 CLONES_FOLDER="${CLONED_FOLDER:A:h}"
+
+mkdir -p "$OUTPUT_HOME"
 
 if [[ -e "$CLONED_FOLDER" ]] ; then
   echo "$CLONED_FOLDER exists, skipping clone stage"
@@ -40,7 +42,6 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /run \
-  --tmpfs "$HOME" \
   --dir "$XDG_RUNTIME_DIR" \
   --ro-bind /dev/shm/clones /origin \
   --ro-bind "$SYSROOT" /sysroot \
@@ -49,6 +50,7 @@ bwrap \
   --ro-bind /usr /usr \
   --ro-bind /etc/fonts /etc/fonts \
   --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" \
+  --bind "$OUTPUT_HOME" "$HOME" \
   --clearenv \
   --setenv HOME "$HOME" \
   --setenv USER "$USER" \
