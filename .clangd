@@ -3,7 +3,7 @@
 # Copyright 2026 reeloc10
 
 If:
-  PathMatch: .*\.(c|cc|h)$
+  PathMatch: .*\.(c|h)$
 CompileFlags:
   Add:
     - -std=c17
@@ -11,7 +11,7 @@ CompileFlags:
     - -isystem/sysroot/usr/include
 ---
 If:
-  PathMatch: .*\.(cpp|cxx|hpp)$
+  PathMatch: .*\.(cpp|cc|cxx|hpp)$
 CompileFlags:
   Add:
     - -std=c++20
