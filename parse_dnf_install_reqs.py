@@ -9,9 +9,9 @@ import sys
 def parse_dnf_packages(text: str) -> list[str]:
     packages: list[str] = []
     in_section = False
-    section_re = re.compile(r"^(Installing|Installing dependencies):\s*$")
+    section_re = re.compile(r"^(Installing|Installing dependencies|Upgrading):\s*$")
     stop_re = re.compile(
-        r"^(Transaction Summary|Upgrading|Reinstalling|Downgrading|Removing|Skipping|Nothing to do):"
+        r"^(Transaction Summary|Replacing|Reinstalling|Downgrading|Removing|Skipping|Nothing to do):"
     )
     pkg_re = re.compile(r"^(\S+)\s+(\S+)\s+(\S+)\s+\S+\s+\S+")
     epoch_re = re.compile(r"^[^:]+:")
@@ -19,6 +19,8 @@ def parse_dnf_packages(text: str) -> list[str]:
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
+            continue
+        if line.startswith("replacing "):
             continue
         if section_re.match(line):
             in_section = True
@@ -45,7 +47,7 @@ def main() -> int:
         return 1
 
     # Derive script name from the first package (e.g. alex4-1.0-49.fc45.x86_64 -> alex4)
-    first_name = packages[0].rsplit("-", 2)[0]
+    first_name = sys.argv[1] if len(sys.argv) > 1 else packages[0].rsplit("-", 2)[0]
     pkg_lines = ["    " + p for p in packages]
     pkg_block = " \\\n".join(pkg_lines)
 
