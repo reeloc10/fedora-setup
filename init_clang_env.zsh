@@ -19,6 +19,7 @@ clang_reqs=(
   binutils-2.47-1.fc45.x86_64
   clang-23.1.8-2.fc45.x86_64
   clang-libs-23.1.8-2.fc45.x86_64
+  clang-resource-filesystem-23.1.8-2.fc45.x86_64
   gcc-16.2.1-3.fc45.x86_64
   glibc-2.44-3.fc45.x86_64
   glibc-devel-2.44-3.fc45.x86_64
@@ -28,6 +29,9 @@ clang_reqs=(
   libstdc++-devel-16.2.1-3.fc45.x86_64
   libxcrypt-4.5.2-4.fc45.x86_64
   libxcrypt-devel-4.5.2-4.fc45.x86_64
+  llvm-filesystem-23.1.8-2.fc45.x86_64
+  llvm-libs-23.1.8-2.fc45.x86_64
+  lldb-23.1.8-2.fc45.x86_64
 )
 
 env \
