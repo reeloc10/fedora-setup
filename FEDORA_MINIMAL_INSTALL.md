@@ -402,15 +402,16 @@ GRUB_SERIAL_COMMAND="serial --speed=115200 --unit=0 --word=8 --parity=no --stop=
 
 ##### 2. Regenerate grub.cfg and clear auto-hide
 
+> [!CAUTION]
+> Back up or snapshot the VM image before regenerating `grub.cfg` so you can revert if boot fails
+
 ```bash
 sudo grub2-editenv - unset menu_auto_hide
 sudo grub2-mkconfig -o /boot/grub2/grub.cfg
 ```
-Verification:
-```bash
-grep -E 'serial|terminal_' /boot/grub2/grub.cfg
-# shows serial initialized and included in terminal_input / terminal_output.
-```
+
+> [!NOTE]
+> Serial GRUB output resets/clears the `dchar0` terminal view on boot, hiding the initial launch command and earlier scrollback
 
 #### (Optional) GPU VFIO Preparation
 
