@@ -11,7 +11,6 @@
 - [ ] Functional bwrap Steam client, Realm of the Mad God Exalt, Proton, permadeath, online MMO
 - [ ] Functional bwrap Steam client, KORRIDOR, Proton, offline
 - [ ] Functional bwrap Steam client, POC: Ember and Blade Demo, native Linux version
-- [ ] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
 - [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
 - [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
@@ -41,6 +40,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [x] **zsh/bash LSP in `fedora-setup` / `nvim-tiny-ide` (`bwrap` + RPM sysroots)**
   - Using `stubbedev/shell-lsp`
   - `shell_lsp` integration in `nvim-tiny-ide` (`sh`, `bash`, `zsh` filetypes)
