@@ -15,6 +15,10 @@ CLONES_FOLDER="${CLONED_FOLDER:A:h}"
 OUTPUT_HOME="/var/tmp/isolation/output/vimspector/home"
 OUTPUT_DOCS="/var/tmp/isolation/output/vimspector/docs"
 
+SYSROOT_PYTHONPATH="/sysroot/usr/lib/python3.15/site-packages:/sysroot/usr/lib64/python3.15/site-packages"
+HOST_PYTHONPATH="/usr/lib/python3.15/site-packages:/usr/lib64/python3.15/site-packages"
+NVIM_PYTHONPATH="${SYSROOT_PYTHONPATH}:${HOST_PYTHONPATH}"
+
 mkdir -p "$OUTPUT_HOME"
 mkdir -p "$OUTPUT_DOCS"
 
@@ -120,11 +124,10 @@ else
     --ro-bind /usr/bin /usr/bin \
     --ro-bind /usr/share /usr/share \
     --ro-bind /usr/lib/python3.15 /usr/lib/python3.15 \
-  --ro-bind /lib64/libgcc_s.so.1 /sysroot/lib64/libgcc_s.so.1 \
     --clearenv \
     --setenv PATH /sysroot/usr/bin:/bin:/workspace:/usr/bin \
     --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64 \
-    --setenv PYTHONPATH /sysroot/usr/lib/python3.15/site-packages:/sysroot/usr/lib64/python3.15/site-packages:/usr/lib/python3.15/site-packages:/usr/lib64/python3.15/site-packages \
+    --setenv PYTHONPATH "$NVIM_PYTHONPATH" \
     --setenv HOME "$HOME" \
     --chdir "$HOME" \
     nvim --headless -u NONE -c 'helptags /vimspector_docs/doc' -c 'qa'
@@ -156,8 +159,8 @@ bwrap \
   --clearenv \
   --setenv PATH /sysroot/usr/bin:/bin:/workspace:/usr/bin \
   --setenv LD_LIBRARY_PATH /sysroot/usr/lib64:/usr/lib64 \
-  --setenv PYTHONPATH /sysroot/usr/lib/python3.15/site-packages:/sysroot/usr/lib64/python3.15/site-packages:/usr/lib/python3.15/site-packages:/usr/lib64/python3.15/site-packages \
-  --setenv NVIM_PYTHON_LOG_FILE /home/twitch1/nvim-python.log \
+  --setenv PYTHONPATH "$NVIM_PYTHONPATH" \
+  --setenv NVIM_PYTHON_LOG_FILE "$HOME/nvim-python.log" \
   --setenv HOME "$HOME" \
   --chdir "$HOME" \
   nvim -u /origin/nvim-tiny-ide/init.lua /workspace/sysroot_main.zig
