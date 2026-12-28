@@ -1,0 +1,23 @@
+{
+  "adapters": {
+    "lldb-dap": {
+      "command": ["/sysroot/usr/bin/lldb-dap", "--no-lldbinit"],
+      "name": "lldb",
+      "async_timeout": 60000
+    }
+  },
+  "configurations": {
+    "Launch with lldb-dap": {
+      "adapter": "lldb-dap",
+      "configuration": {
+        "sourceMap": [["/origin", "/workspace"]],
+        "debuggerRoot": "/origin",
+        "request": "launch",
+        "program": "/zig_output/test_bin_zig",
+        "cwd": "/origin",
+        "args": [],
+        "stopOnEntry": true
+      }
+    }
+  }
+}
