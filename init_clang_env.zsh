@@ -32,6 +32,7 @@ clang_reqs=(
   libxcrypt-devel-4.5.2-4.fc45.x86_64
   llvm-filesystem-23.1.8-2.fc45.x86_64
   llvm-libs-23.1.8-2.fc45.x86_64
+  llvm-23.1.8-2.fc45.x86_64
   lldb-23.1.8-2.fc45.x86_64
 )
 
