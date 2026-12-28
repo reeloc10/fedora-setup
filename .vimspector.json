@@ -1,0 +1,21 @@
+{
+  "adapters": {
+    "lldb-dap": {
+      "command": ["/sysroot/usr/bin/lldb-dap", "--no-lldbinit"],
+      "name": "lldb",
+      "async_timeout": 60000
+    }
+  },
+  "configurations": {
+    "Launch with lldb-dap": {
+      "adapter": "lldb-dap",
+      "configuration": {
+        "request": "launch",
+        "program": "/workspace/oop_demo.bin",
+        "cwd": "/workspace",
+        "args": [],
+        "stopOnEntry": true
+      }
+    }
+  }
+}
