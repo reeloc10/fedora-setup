@@ -12,8 +12,6 @@
 - [ ] Functional bwrap Steam client, KORRIDOR, Proton, offline
 - [ ] Functional bwrap Steam client, POC: Ember and Blade Demo, native Linux version
 - [ ] Docs cleanup, init scripts, and refactoring Sound (Ardour/LV2)
-- [ ] Clangd C files (Neovim IDE) - debugger support (LLDB)
-- [ ] ZLS / Zig files (Neovim IDE) - debugger support (LLDB)
 - [ ] Godot Game engine LSP: `godot --headless --editor`: {GDScript, Zig (`gdextension_interface.h`)}
 
 ## Generic Core Features (Sysroot Included)
@@ -40,6 +38,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] **Native Fedora 45 host fallback partition** (Fedora 45 host + Fedora 45 guest VM)
 - [x] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [x] **zsh/bash LSP in `fedora-setup` / `nvim-tiny-ide` (`bwrap` + RPM sysroots)**
   - Using `stubbedev/shell-lsp`
@@ -63,9 +62,15 @@
 - [x] Explore free API key in Google AI Studio (`GEMINI_API_KEY`) in a separate CLI project utilizing `urllib-inspector`, in Python - waived
 
 ## Completed - Neovim IDE
+- [x] **Clangd C/C++ files (Neovim IDE) - debugger support (LLDB)**
+  - Decoupled Apache-2.0 `lldb-dap` glue (`dap_transport.lua`, `dap_client.lua`, `dap_ui_buffer.lua`, `lldb_dap_config.lua`, `lldb_dap_integration.lua`) with hardened teardown and `resolve_clangd_cwd()` in `init.lua`
+  - Pinned `puremourning/vimspector` (Apache-2.0) running confined in `bwrap` (`invoke_vimspector_nvim.zsh`, `.vimspector.json`)
+- [x] **ZLS / Zig files (Neovim IDE) - debugger support (LLDB)**
+  - Enabled LLVM backend (`-fllvm`) in `invoke_zig_test.zsh`
+  - Pinned `puremourning/vimspector` (Apache-2.0) running confined in `bwrap` (`invoke_vimspector_nvim_zig.zsh`, `.vimspector.zig.json` with `sourceMap` `/origin` -> `/workspace`)
 - [x] Evaluating lighter Granite 4.2 official download and local use on CPU-powered Fedora 45
-  * **Dependencies:** `llama.cpp` compilation
-  * `clang` requires `gcc`'s `libstdc++-devel` and `gcc-c++` on Fedora 45.
+  - **Dependencies:** `llama.cpp` compilation
+  - `clang` requires `gcc`'s `libstdc++-devel` and `gcc-c++` on Fedora 45.
 - [x] Timer python demo in tests
 - [x] git worktree documentation, excluded from the IDE
 - [x] Shift may cause GitCommitVerbose editor quirk
