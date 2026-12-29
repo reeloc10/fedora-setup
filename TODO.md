@@ -15,7 +15,6 @@
 - [ ] Godot Game engine LSP: `godot --headless --editor`: {GDScript, Zig (`gdextension_interface.h`)}
 
 ## Generic Core Features (Sysroot Included)
-- [ ] **Delve (`dlv dap`)** integration test, Go language debugger
 - [ ] **`dnf group info games` review using isolated bubblewrap**
 - [ ] Evaluate **Godot, O3DE, Gazebo 3D, MuJoCo physics engine** POC on 720p and build environments (rendering/visualization may require GPU)
 - [ ] **-L/production/usr/lib or -Wl,-rpath,/usr/lib** to avoid dependencies duplication during compilation
@@ -39,6 +38,7 @@
 ## LLMs
 
 ## Completed - Generic
+- [x] **Delve (`dlv dap`)** integration test, Go language debugger
 - [x] **Native Fedora 45 host fallback partition** (Fedora 45 host + Fedora 45 guest VM)
 - [x] Tree-sitter section folding (`za` / `zM`) for Markdown files
 - [x] **zsh/bash LSP in `fedora-setup` / `nvim-tiny-ide` (`bwrap` + RPM sysroots)**
