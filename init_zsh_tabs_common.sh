@@ -7,7 +7,7 @@ set -x
 
 RC_SOURCE="/dev/shm/clones/nvim-tiny-ide/zshrc.example"
 
-ZSH_UUID=$(dconf dump /org/gnome/Ptyxis/ | grep /usr/bin/zsh -B 1 | grep Profiles | cut -d "/" -f 2 | cut -d "]" -f 1)
+ZSH_UUID=$(dconf dump /org/gnome/Ptyxis/ | grep /usr/bin/zsh -B 1 | grep Profiles | cut -d "/" -f 2 | cut -d "]" -f 1 | head -n 1)
 
 if [[ -z "$ZSH_UUID" ]]; then
     echo "Have you configured zsh profile ?"
