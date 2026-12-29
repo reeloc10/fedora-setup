@@ -1,0 +1,189 @@
+From 0d9852af66786ce0d89daaac794317b8dc60326a Mon Sep 17 00:00:00 2001
+From: reeloc10 <reeloc10@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 07:53:10 +0200
+Subject: [PATCH] feat(cmake): add CMakeLists.txt
+
+Allowing cmake build
+
+AI assisted: Gemini
+
+Signed-off-by: reeloc10 <reeloc10@users.noreply.github.com>
+---
+ CMakeLists.txt   | 88 ++++++++++++++++++++++++++++++++++++++++++++++++
+ _scripts/make.go | 33 +++++++++++++++---
+ 2 files changed, 117 insertions(+), 4 deletions(-)
+ create mode 100644 CMakeLists.txt
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+new file mode 100644
+index 0000000..764f3c3
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,88 @@
++# SPDX-License-Identifier: MIT
++cmake_minimum_required(VERSION 3.20)
++project(delve NONE)
++
++find_program(GO_EXECUTABLE go REQUIRED)
++find_program(BASH_EXECUTABLE bash REQUIRED)
++
++# Mirror Makefile GO_SRC exclusions
++file(GLOB_RECURSE GO_SRC
++    CONFIGURE_DEPENDS
++    "${CMAKE_SOURCE_DIR}/*.go"
++)
++list(FILTER GO_SRC EXCLUDE REGEX "^${CMAKE_SOURCE_DIR}/(_fixtures|vendor|_scripts|localtests)/")
++
++set(MAKE_GO "${CMAKE_SOURCE_DIR}/_scripts/make.go")
++
++# Build target
++add_custom_target(build ALL
++    COMMAND "${GO_EXECUTABLE}" run "${MAKE_GO}" build -o "${CMAKE_BINARY_DIR}/dlv"
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS ${GO_SRC} "${MAKE_GO}"
++    COMMENT "Building Delve via _scripts/make.go"
++    USES_TERMINAL
++)
++
++# Install target
++add_custom_target(install_delve
++    COMMAND "${GO_EXECUTABLE}" run "${MAKE_GO}" install
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS ${GO_SRC} "${MAKE_GO}"
++    COMMENT "Installing Delve via _scripts/make.go"
++    USES_TERMINAL
++)
++
++# Uninstall target
++add_custom_target(uninstall_delve
++    COMMAND "${GO_EXECUTABLE}" run "${MAKE_GO}" uninstall
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS "${MAKE_GO}"
++    COMMENT "Uninstalling Delve via _scripts/make.go"
++    USES_TERMINAL
++)
++
++# Vendor target
++add_custom_target(vendor
++    COMMAND "${GO_EXECUTABLE}" run "${MAKE_GO}" vendor
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS "${MAKE_GO}"
++    COMMENT "Vendoring Delve dependencies"
++    USES_TERMINAL
++)
++
++# Vet target (matches: go vet -tags exp.linuxppc64le $(go list -tags exp.linuxppc64le ./... | grep -v native))
++add_custom_target(vet
++    COMMAND "${BASH_EXECUTABLE}" -c
++        "set -euo pipefail; go_bin=\"$1\"; \"$go_bin\" list -tags exp.linuxppc64le ./... | grep -v native | xargs -r \"$go_bin\" vet -tags exp.linuxppc64le"
++        _ "${GO_EXECUTABLE}"
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS ${GO_SRC}
++    COMMENT "Running go vet"
++    USES_TERMINAL
++    VERBATIM
++)
++
++# Default goal: test (depends on vet, matching Makefile)
++add_custom_target(delve_test
++    COMMAND "${GO_EXECUTABLE}" run "${MAKE_GO}" test -v
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS vet "${MAKE_GO}"
++    COMMENT "Running Delve tests"
++    USES_TERMINAL
++)
++
++# Optional eBPF targets (excluded from default ALL build)
++add_custom_target(build-ebpf-image EXCLUDE_FROM_ALL
++    COMMAND "${BASH_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/pkg/proc/internal/ebpf/build/build-ebpf-builder-img.sh"
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    COMMENT "Building eBPF builder image"
++    USES_TERMINAL
++)
++
++add_custom_target(build-ebpf-object EXCLUDE_FROM_ALL
++    COMMAND "${BASH_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/pkg/proc/internal/ebpf/build/build-ebpf-objects.sh"
++    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
++    DEPENDS build-ebpf-image
++    COMMENT "Building eBPF objects"
++    USES_TERMINAL
++)
+diff --git a/_scripts/make.go b/_scripts/make.go
+index a0dcbf3..3b48095 100644
+--- a/_scripts/make.go
++++ b/_scripts/make.go
+@@ -23,6 +23,7 @@ var Tags *[]string
+ var Architecture string
+ var OS string
+ var DisableGit bool
++var BuildOutput string
+ 
+ func NewMakeCommands() *cobra.Command {
+ 	RootCommand := &cobra.Command{
+@@ -34,9 +35,19 @@ func NewMakeCommands() *cobra.Command {
+ 		Use:   "build",
+ 		Short: "Build delve",
+ 		Run: func(cmd *cobra.Command, args []string) {
++			outPath := BuildOutput
++			if outPath == "" {
++				outPath = "./dlv"
++			}
++
++			ldflags := "-extldflags -static"
++			if buildSHA, err := getBuildSHA(); err == nil && buildSHA != "" {
++				ldflags += " -X main.Build=" + buildSHA
++			}
++
+ 			goreleaserPath, _ := exec.LookPath("goreleaser")
+ 			if len(Architecture) > 0 || len(OS) > 0 || goreleaserPath == "" {
+-				// Explicit cross-compile target: fall back to direct go build.
++				// Explicit cross-compile target or no goreleaser: fall back to direct go build.
+ 				envflags := []string{}
+ 				if len(Architecture) > 0 {
+ 					envflags = append(envflags, "GOARCH="+Architecture)
+@@ -44,10 +55,16 @@ func NewMakeCommands() *cobra.Command {
+ 				if len(OS) > 0 {
+ 					envflags = append(envflags, "GOOS="+OS)
+ 				}
+-				executeEnv(envflags, "go", "build", "-ldflags", "-extldflags -static", tagFlags(false), buildFlags(), DelveMainPackagePath)
++
++				goArgs := []interface{}{"build", "-o", outPath}
++				if tagFlag := tagFlags(false); tagFlag != "" {
++					goArgs = append(goArgs, tagFlag)
++				}
++				goArgs = append(goArgs, "-ldflags", ldflags, DelveMainPackagePath)
++				executeEnv(envflags, "go", goArgs...)
+ 			} else {
+ 				// Default: goreleaser for consistent local/release builds.
+-				execute("goreleaser", "build", "--single-target", "--snapshot", "--clean", "--output", "./dlv")
++				execute("goreleaser", "build", "--single-target", "--snapshot", "--clean", "--output", outPath)
+ 			}
+ 		},
+ 	}
+@@ -55,6 +72,7 @@ func NewMakeCommands() *cobra.Command {
+ 	buildCmd.PersistentFlags().BoolVarP(&DisableGit, "no-git", "G", false, "Do not use git")
+ 	buildCmd.PersistentFlags().StringVar(&Architecture, "GOARCH", "", "Architecture to build for")
+ 	buildCmd.PersistentFlags().StringVar(&OS, "GOOS", "", "OS to build for")
++	buildCmd.PersistentFlags().StringVarP(&BuildOutput, "output", "o", os.Getenv("DLV_OUTPUT"), "Output binary path")
+ 	RootCommand.AddCommand(buildCmd)
+ 
+ 	RootCommand.AddCommand(&cobra.Command{
+@@ -222,7 +240,14 @@ func buildFlags() []string {
+ }
+ 
+ func testFlags() []string {
+-	testFlags := []string{"-count", "1", "-p", "1"}
++	parallelism := os.Getenv("GOMAXPROCS")
++	if parallelism == "" {
++		parallelism = "1"
++	}
++	testFlags := []string{"-p", parallelism}
++	if os.Getenv("DLV_TEST_CACHE") != "1" {
++		testFlags = append(testFlags, "-count", "1")
++	}
+ 	if Verbose {
+ 		testFlags = append(testFlags, "-v")
+ 	}
+-- 
+2.56.1
+
