@@ -1,0 +1,56 @@
+From 32a1ab7cf18a93655f65ab40f54116510a1f02b2 Mon Sep 17 00:00:00 2001
+From: reeloc10 <reeloc10@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 05:19:16 +0200
+Subject: [PATCH 2/2] Removed unused .github flow
+
+Signed-off-by: reeloc10 <reeloc10@users.noreply.github.com>
+---
+ .github/workflows/update_vim_docs.yaml | 36 --------------------------
+ 1 file changed, 36 deletions(-)
+ delete mode 100644 .github/workflows/update_vim_docs.yaml
+
+diff --git a/.github/workflows/update_vim_docs.yaml b/.github/workflows/update_vim_docs.yaml
+deleted file mode 100644
+index a8b1c76..0000000
+--- a/.github/workflows/update_vim_docs.yaml
++++ /dev/null
+@@ -1,36 +0,0 @@
+-name: "Update vim docs"
+-
+-on:
+-  push:
+-    branches:
+-      - master
+-    paths:
+-      - 'README.md'
+-      - 'docs/configuration.md'
+-  workflow_dispatch:
+-
+-jobs:
+-  update-vim-docs:
+-    runs-on: ubuntu-latest
+-    steps:
+-      - uses: actions/checkout@v2
+-      - name: 'Update local repo'
+-        run: './update-vim-docs'
+-      - name: 'Check diffs'
+-        run: 'git diff'
+-      - name: 'Create pull request'
+-        uses: peter-evans/create-pull-request@v3
+-        id: cpr
+-        with:
+-          token: ${{ secrets.VIMSPECTOR_UPDATE_BOT_PAT }}
+-          push-to-fork: VimspectorUpdateBot/vimspector
+-          commit-message: "Update vim docs"
+-          branch: 'auto/update-vim-docs'
+-          delete-branch: true
+-          title: "[Auto] Update vim docs"
+-          body: "Update the vim docs after recent changes"
+-          labels: "auto"
+-      - name: Check outputs
+-        run: |
+-          echo "Pull Request Number - ${{ steps.cpr.outputs.pull-request-number }}"
+-          echo "Pull Request URL - ${{ steps.cpr.outputs.pull-request-url }}"
+-- 
+2.56.1
+
