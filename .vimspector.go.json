@@ -1,0 +1,57 @@
+{
+  "$schema": "https://puremourning.github.io/vimspector/schema/vimspector.schema.json#",
+  "adapters": {
+    "dlv-dap-launch": {
+      "name": "delve",
+      "command": [
+        "/build/dlv",
+        "dap",
+        "--listen=127.0.0.1:2345",
+        "--log-dest=3"
+      ],
+      "host": "127.0.0.1",
+      "port": "2345",
+      "async_timeout": 60000
+    },
+    "dlv-dap-attach": {
+      "name": "delve",
+      "host": "127.0.0.1",
+      "port": "2345",
+      "async_timeout": 60000
+    }
+  },
+  "configurations": {
+    "Go: Launch debug (from source)": {
+      "adapter": "dlv-dap-launch",
+      "filetypes": [ "go" ],
+      "configuration": {
+        "request": "launch",
+        "mode": "debug",
+        "program": "/workspace/hello_world_demo.go",
+        "cwd": "/workspace",
+        "args": []
+      }
+    },
+    "Go: Launch exec (prebuilt binary)": {
+      "adapter": "dlv-dap-launch",
+      "filetypes": [ "go" ],
+      "configuration": {
+        "request": "launch",
+        "mode": "exec",
+        "program": "/workspace/hello_world_demo",
+        "cwd": "/workspace",
+        "args": []
+      }
+    },
+    "Go: Attach localhost:2345 (dlv dap)": {
+      "adapter": "dlv-dap-attach",
+      "filetypes": [ "go" ],
+      "configuration": {
+        "request": "attach",
+        "mode": "remote",
+        "host": "127.0.0.1",
+        "port": 2345
+      }
+    }
+  }
+}
