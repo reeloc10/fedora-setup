@@ -146,7 +146,7 @@ bwrap \
   --ro-bind /dev/shm/clones /origin \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
   --bind "$OUTPUT_HOME" "$HOME" \
-  --bind "$OUTPUT_DOCS" /vimspector_docs \
+  --ro-bind "$OUTPUT_DOCS" /vimspector_docs \
   --ro-bind "$WORKSPACE" /workspace \
   --ro-bind "$CLONED_FOLDER" /vimspector \
   --ro-bind "$ZIG_OUTPUT" /zig_output \
