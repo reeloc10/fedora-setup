@@ -1,6 +1,6 @@
 # Simple 4-Bar Session (`test1Manual`)
 
-Minimal disaster-recovery notes for `ardour/session_simple_4_bars/ardour_midi_txt.pack` (committed in `7c923bd`).
+Minimal recovery notes for `ardour/session_simple_4_bars/ardour_midi_txt.pack` (committed in `7c923bd`).
 
 ## Session Settings
 - **Tempo / Meter:** 76 BPM, 4/4
@@ -28,9 +28,9 @@ Both synth tracks route stereo audio (`audio_out 1/2`) into `Music Bus`, which r
 | `x42-dpl` (Digital Peak Limiter) | `Music Bus` (slot 3) | LV2 | `lv2-x42-plugins` (`0.21.0-0.4.20250512.fc45`) |
 
 ## Recovery Notes
-- **SoundFont / Plugin State:** Both `ACE Fluid Synth` instances.
-- **Directory Naming:** Ensure the unpacked folder basename matches the `.ardour` filename (`test1Manual/test1Manual.ardour`) before opening in Ardour.
-- **Stub / Missing-Source Warnings:** Unreferenced `<Source>` entries remain in `test1Manual.ardour` from earlier takes. If Ardour flags missing MIDI sources on open, dismiss with **OK**; `Music Bus` LV2 plugins may load as stubs, under review.
+- **SoundFont / Plugin State:** Both `ACE Fluid Synth` instances (`ACE Fluid Synth` and `ACE Fluid Synth 1`) restore their `.ttl` state files, but their external SoundFont symlinks (`plugins/*/state*/FluidR3_GM.sf2` → `../../../externals/FluidR3_GM.sf2.<n>`) are not self-contained if `externals/` is missing on a fresh restore—leaving **SF2 File** as `(None)` and producing silence until populated or reselected. Non-SoundFont plugin states such as `x42-eq` on `Music Bus` restore cleanly from `.ttl`.
+- **Directory Naming:** `ardour_midi_txt.py` (`VERSION = 6`) creates missing target directories on `unpack` and renames a single `.ardour` file to match the folder basename by default (use `--no-rename-session` to preserve the original name, e.g., `test1Manual/test1Manual.ardour`).
+- **Stub / Missing-Source Warnings:** Packing with `--clean-xml --used-midi-only` prunes unreferenced `<Source>` and orphaned `<Region>` entries and keeps only active MIDI files. If an older archive still flags missing MIDI sources on open, dismiss with **OK**.
 
 > [!TIP]
-> If `Music Bus` LV2 plugins appear greyed out or stubbed on open, closing and reopening Ardour may help - check the **Recent Sessions** dialog for **Safe Mode: Disable all Plugins** and uncheck it before opening.
+> If `Music Bus` plugins appear greyed out or stubbed on open, close and reopen Ardour—check the **Recent Sessions** dialog for **Safe Mode: Disable all Plugins** and uncheck it before opening. Opening an Ardour project expose the same checkbox and may be sufficient for recovery.

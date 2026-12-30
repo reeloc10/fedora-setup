@@ -2,16 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 reeloc10
 
-"""Store an Ardour session's XML and MIDI sources in one text-only archive.
+"""Store an Ardour session's XML, MIDI sources, and LV2 TTL state in one text archive.
 
 Check in:
     python3 ardour/ardour_midi_txt.py pack /path/to/session /path/to/session.txt
+    python3 ardour/ardour_midi_txt.py pack --clean-xml --used-midi-only /path/to/session /path/to/session.txt
 
 Check out (restore before opening the session in Ardour):
     python3 ardour/ardour_midi_txt.py unpack /path/to/session /path/to/session.txt
 
-The archive stores .ardour XML as UTF-8 text and MIDI as readable per-track
-event data. Other media, such as audio files, is not included.
+The archive stores .ardour XML and LV2 .ttl state files as UTF-8 text, relative
+plugin state symlinks as metadata, and MIDI as readable per-track event data.
+Audio files and large SoundFont (.sf2) blobs are not included.
 """
 
 import argparse
@@ -24,8 +26,13 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+try:
+    from .review import prune_session_xml_bytes, referenced_midi_names_for_session
+except ImportError:
+    from review import prune_session_xml_bytes, referenced_midi_names_for_session
+
 FORMAT = "ardour-midi-text-archive"
-VERSION = 4
+VERSION = 6
 
 CHANNEL_EVENT_NAMES = {
     0x80: "note_off",
@@ -139,8 +146,10 @@ def midi_to_text(data: bytes) -> dict[str, Any]:
         pos = end
         if chunk_type != b"MTrk":
             chunks.append(
-                {"type": chunk_type.decode("ascii", errors="replace"),
-                 "raw_hex": chunk.hex()}
+                {
+                    "type": chunk_type.decode("ascii", errors="replace"),
+                    "raw_hex": chunk.hex(),
+                }
             )
             continue
 
@@ -408,7 +417,11 @@ def midi_from_text(document: dict[str, Any]) -> bytes:
     return header + b"".join(chunks)
 
 
-def _session_root(path: Path, require_session_file: bool = True) -> Path:
+def _session_root(
+    path: Path, require_session_file: bool = True, create_dir: bool = False
+) -> Path:
+    if create_dir:
+        path.mkdir(parents=True, exist_ok=True)
     root = path.resolve(strict=True)
     if not root.is_dir():
         raise ValueError(f"Session root is not a directory: {path}")
@@ -429,11 +442,12 @@ def _session_files(root: Path) -> list[Path]:
     return files
 
 
-def _midi_files(root: Path) -> list[Path]:
+def _midi_files(root: Path, used_midi_only: bool = False) -> list[Path]:
     interchange = root / "interchange"
     if not interchange.is_dir():
         return []
 
+    used_names = referenced_midi_names_for_session(root) if used_midi_only else None
     files = []
     for path in interchange.rglob("*"):
         if path.suffix.lower() not in {".mid", ".midi"}:
@@ -441,8 +455,78 @@ def _midi_files(root: Path) -> list[Path]:
         if path.is_symlink():
             raise ValueError(f"Refusing to archive symlinked MIDI source: {path}")
         if path.is_file() and "midifiles" in path.relative_to(interchange).parts:
+            if used_names is not None and path.name not in used_names:
+                continue
             files.append(path)
     return sorted(files, key=lambda p: p.relative_to(root).as_posix())
+
+
+def _state_dir_rank(path: Path, plugins_dir: Path) -> tuple[int, str]:
+    state_name = path.relative_to(plugins_dir).parts[1]
+    digits = "".join(ch for ch in state_name if ch.isdigit())
+    return (int(digits) if digits else 0, state_name)
+
+
+def _is_safe_relative_link_target(root: Path, dest: Path, target: str) -> bool:
+    if not target or "\x00" in target or "\\" in target:
+        return False
+    target_path = PurePosixPath(target)
+    if target_path.is_absolute() or re.match(r"^[A-Za-z]:", target):
+        return False
+
+    root_norm = Path(os.path.normpath(root))
+    dest_parent_norm = Path(os.path.normpath(dest.parent))
+    candidate = Path(os.path.normpath(dest_parent_norm / Path(*target_path.parts)))
+    return candidate.is_relative_to(root_norm)
+
+
+def _plugin_state_entries(
+    root: Path, dedup_states: bool = True
+) -> tuple[list[Path], list[tuple[Path, str]]]:
+    plugins_dir = root / "plugins"
+    if not plugins_dir.is_dir():
+        return [], []
+
+    ttl_files: list[Path] = []
+    symlinks: list[tuple[Path, str]] = []
+    for dirpath, dirnames, filenames in os.walk(plugins_dir, followlinks=False):
+        current_dir = Path(dirpath)
+
+        # Prune symlinked subdirectories so we never traverse outside the session.
+        dirnames[:] = [
+            name for name in dirnames if not (current_dir / name).is_symlink()
+        ]
+
+        for name in filenames:
+            path = current_dir / name
+            rel_parts = path.relative_to(plugins_dir).parts
+            if len(rel_parts) < 3 or not rel_parts[1].startswith("state"):
+                continue
+            if path.is_symlink():
+                link_target = os.readlink(path)
+                if _is_safe_relative_link_target(root, path, link_target):
+                    symlinks.append((path, link_target))
+                continue
+            if path.is_file() and path.suffix.lower() == ".ttl":
+                ttl_files.append(path)
+
+    if dedup_states:
+        # Deduplicate only within the same plugin (<processor_id>); cross-plugin copies stay.
+        chosen: dict[tuple[str, str, str], Path] = {}
+        for path in ttl_files:
+            proc_id = path.relative_to(plugins_dir).parts[0]
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            key = (proc_id, path.name, digest)
+            existing = chosen.get(key)
+            if existing is None or _state_dir_rank(path, plugins_dir) > _state_dir_rank(
+                existing, plugins_dir
+            ):
+                chosen[key] = path
+        ttl_files = list(chosen.values())
+
+    ttl_files.sort(key=lambda p: p.relative_to(root).as_posix())
+    symlinks.sort(key=lambda item: item[0].relative_to(root).as_posix())
+    return ttl_files, symlinks
 
 
 def _atomic_write(path: Path, data: bytes) -> None:
@@ -462,21 +546,48 @@ def _atomic_write(path: Path, data: bytes) -> None:
         raise
 
 
-def pack(root_arg: Path, archive: Path) -> int:
+def pack(
+    root_arg: Path,
+    archive: Path,
+    clean_xml: bool = False,
+    used_midi_only: bool = False,
+    dedup_ttl_states: bool = True,
+) -> int:
     root = _session_root(root_arg)
     files: list[dict[str, Any]] = []
-    source_files = _session_files(root) + _midi_files(root)
+    ttl_files, symlinks = _plugin_state_entries(root, dedup_states=dedup_ttl_states)
+    source_files = (
+        _session_files(root)
+        + _midi_files(root, used_midi_only=used_midi_only)
+        + ttl_files
+    )
+    pruned_sources = 0
+    pruned_regions = 0
+
     for path in sorted(source_files, key=lambda p: p.relative_to(root).as_posix()):
         data = path.read_bytes()
         relative = path.relative_to(root).as_posix()
         entry: dict[str, Any] = {"path": relative}
         suffix = Path(relative).suffix.lower()
         if suffix == ".ardour":
+            if clean_xml:
+                data, removed_src, removed_reg = prune_session_xml_bytes(data)
+                pruned_sources += removed_src
+                pruned_regions += removed_reg
             try:
                 entry["text"] = data.decode("utf-8")
             except UnicodeDecodeError as exc:
                 raise ValueError(
                     f"Session XML is not UTF-8 text and cannot be archived as text: {path}"
+                ) from exc
+            entry["size"] = len(data)
+            entry["sha256"] = hashlib.sha256(data).hexdigest()
+        elif suffix == ".ttl":
+            try:
+                entry["text"] = data.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError(
+                    f"LV2 TTL state is not UTF-8 text and cannot be archived as text: {path}"
                 ) from exc
             entry["size"] = len(data)
             entry["sha256"] = hashlib.sha256(data).hexdigest()
@@ -487,6 +598,18 @@ def pack(root_arg: Path, archive: Path) -> int:
             raise ValueError(f"Unsupported archived file type: {path}")
         files.append(entry)
 
+    for link_path, link_target in symlinks:
+        relative = link_path.relative_to(root).as_posix()
+        files.append(
+            {
+                "path": relative,
+                "encoding": "symlink",
+                "target": link_target,
+            }
+        )
+
+    files.sort(key=lambda item: item["path"])
+
     document = {
         "format": FORMAT,
         "version": VERSION,
@@ -496,18 +619,35 @@ def pack(root_arg: Path, archive: Path) -> int:
         json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     ).encode("utf-8")
     _atomic_write(archive, encoded)
+
     session_count = sum(Path(entry["path"]).suffix.lower() == ".ardour" for entry in files)
-    midi_count = len(files) - session_count
-    print(
-        f"Archived {session_count} session XML file(s) and "
-        f"{midi_count} MIDI file(s) to {archive}"
+    link_count = sum(entry.get("encoding") == "symlink" for entry in files)
+    ttl_count = sum(
+        Path(entry["path"]).suffix.lower() == ".ttl" and entry.get("encoding") != "symlink"
+        for entry in files
     )
+    midi_count = len(files) - session_count - ttl_count - link_count
+    msg = (
+        f"Archived {session_count} session XML file(s), "
+        f"{midi_count} MIDI file(s), {ttl_count} TTL state file(s), "
+        f"and {link_count} symlink(s) to {archive}"
+    )
+    notes: list[str] = []
+    if dedup_ttl_states:
+        notes.append("deduped TTL per plugin")
+    if used_midi_only:
+        notes.append("used MIDI only")
+    if clean_xml:
+        notes.append(f"pruned {pruned_sources} source(s), {pruned_regions} region(s)")
+    if notes:
+        msg += f" ({'; '.join(notes)})"
+    print(msg)
     return len(files)
 
 
-def _safe_target(root: Path, relative: str) -> Path:
+def _is_safe_archive_path(relative: str) -> tuple[bool, PurePosixPath | None]:
     if not isinstance(relative, str) or "\\" in relative or "\x00" in relative:
-        raise ValueError(f"Invalid archive path: {relative!r}")
+        return False, None
     rel_path = PurePosixPath(relative)
     if (
         rel_path.is_absolute()
@@ -516,30 +656,54 @@ def _safe_target(root: Path, relative: str) -> Path:
         or "." in rel_path.parts
         or re.match(r"^[A-Za-z]:", relative)
     ):
-        raise ValueError(f"Unsafe archive path: {relative!r}")
-    is_session_xml = (
-        len(rel_path.parts) == 1
-        and Path(rel_path.name).suffix.lower() == ".ardour"
-    )
-    is_midi = (
+        return False, None
+    return True, rel_path
+
+
+def _classify_path(rel_path: PurePosixPath, is_symlink: bool = False) -> str | None:
+    suffix = Path(rel_path.name).suffix.lower()
+    if is_symlink:
+        if (
+            len(rel_path.parts) >= 4
+            and rel_path.parts[0] == "plugins"
+            and rel_path.parts[2].startswith("state")
+        ):
+            return "symlink"
+        return None
+    if len(rel_path.parts) == 1 and suffix == ".ardour":
+        return "ardour"
+    if (
         len(rel_path.parts) >= 4
         and rel_path.parts[0] == "interchange"
         and "midifiles" in rel_path.parts[1:-1]
-        and Path(rel_path.name).suffix.lower() in {".mid", ".midi"}
-    )
-    if not (is_session_xml or is_midi):
-        raise ValueError(f"Not an Ardour MIDI source path: {relative!r}")
+        and suffix in {".mid", ".midi"}
+    ):
+        return "midi"
+    if (
+        len(rel_path.parts) >= 4
+        and rel_path.parts[0] == "plugins"
+        and rel_path.parts[2].startswith("state")
+        and suffix == ".ttl"
+    ):
+        return "ttl"
+    return None
+
+
+def _safe_target(root: Path, relative: str, is_symlink: bool = False) -> Path:
+    valid, rel_path = _is_safe_archive_path(relative)
+    if not valid or rel_path is None:
+        raise ValueError(f"Invalid or unsafe archive path: {relative!r}")
+    if _classify_path(rel_path, is_symlink=is_symlink) is None:
+        raise ValueError(f"Not an allowed Ardour archive path: {relative!r}")
 
     target = root.joinpath(*rel_path.parts)
     resolved_parent = target.parent.resolve()
     if not resolved_parent.is_relative_to(root):
         raise ValueError(f"Archive path escapes session root: {relative!r}")
-    if target.is_symlink():
-        raise ValueError(f"Refusing to overwrite symlink: {target}")
     return target
 
 
-def _load_archive(archive: Path) -> list[tuple[str, bytes]]:
+def _load_archive(archive: Path) -> list[tuple[str, str, bytes | str]]:
     try:
         document = json.loads(archive.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -553,23 +717,29 @@ def _load_archive(archive: Path) -> list[tuple[str, bytes]]:
     if not isinstance(entries, list):
         raise ValueError("Archive 'files' must be a list")
 
-    decoded: list[tuple[str, bytes]] = []
+    decoded: list[tuple[str, str, bytes | str]] = []
     seen: set[str] = set()
     for index, entry in enumerate(entries):
         if not isinstance(entry, dict):
             raise ValueError(f"Archive file entry {index} must be an object")
         relative = entry.get("path")
-        if not isinstance(relative, str):
+        valid, rel_path = _is_safe_archive_path(relative)
+        if not valid or rel_path is None:
             raise ValueError(f"Archive file entry {index} has an invalid path")
         if relative in seen:
             raise ValueError(f"Duplicate archive path: {relative!r}")
         seen.add(relative)
-        is_session_xml = (
-            len(PurePosixPath(relative).parts) == 1
-            and Path(relative).suffix.lower() == ".ardour"
-        )
-        is_midi = Path(relative).suffix.lower() in {".mid", ".midi"}
-        if is_midi:
+
+        is_symlink = entry.get("encoding") == "symlink"
+        kind = _classify_path(rel_path, is_symlink=is_symlink)
+        if kind == "symlink":
+            target = entry.get("target")
+            if not isinstance(target, str):
+                raise ValueError(f"Symlink entry {relative!r} is missing target")
+            decoded.append((relative, "symlink", target))
+            continue
+
+        if kind == "midi":
             if entry.get("encoding") != "midi-events-v1":
                 raise ValueError(f"Unsupported MIDI encoding for {relative!r}")
             midi_data = entry.get("midi")
@@ -577,84 +747,178 @@ def _load_archive(archive: Path) -> list[tuple[str, bytes]]:
                 data = midi_from_text(midi_data)
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Invalid MIDI event data for {relative!r}: {exc}") from exc
-            decoded.append((relative, data))
+            decoded.append((relative, "file", data))
             continue
-        if is_session_xml:
+
+        if kind in {"ardour", "ttl"}:
             text = entry.get("text")
             if not isinstance(text, str):
                 raise ValueError(f"Archive entry {relative!r} is missing text data")
             data = text.encode("utf-8")
         else:
             raise ValueError(f"Unsupported file type in archive: {relative!r}")
+
         if entry.get("size") != len(data):
             raise ValueError(f"Size mismatch for {relative!r}")
         digest = hashlib.sha256(data).hexdigest()
         if entry.get("sha256") != digest:
             raise ValueError(f"SHA-256 mismatch for {relative!r}")
-        decoded.append((relative, data))
+        decoded.append((relative, "file", data))
     return decoded
 
 
-def unpack(root_arg: Path, archive: Path, force: bool) -> int:
-    root = _session_root(root_arg, require_session_file=False)
+def _write_symlink(target: Path, link_target: str) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_symlink() or target.exists():
+        target.unlink()
+    os.symlink(link_target, target)
+
+
+def unpack(
+    root_arg: Path,
+    archive: Path,
+    force: bool,
+    rename_session: bool = True,
+) -> int:
+    root = _session_root(root_arg, require_session_file=False, create_dir=True)
     entries = _load_archive(archive)
-    prepared: list[tuple[Path, bytes, str]] = []
+    ardour_entries = [
+        (relative, kind, payload)
+        for relative, kind, payload in entries
+        if kind == "file" and relative.endswith(".ardour")
+    ]
+    renamed_name = root.name if (rename_session and len(ardour_entries) == 1) else None
+
+    prepared: list[tuple[Path, str, bytes | str, str]] = []
     targets: set[Path] = set()
 
-    for relative, data in entries:
-        target = _safe_target(root, relative)
+    for relative, kind, payload in entries:
+        dest_relative = relative
+        if renamed_name and kind == "file" and relative.endswith(".ardour"):
+            dest_relative = f"{renamed_name}.ardour"
+
+        target = _safe_target(root, dest_relative, is_symlink=(kind == "symlink"))
         if target in targets:
-            raise ValueError(f"Duplicate destination path: {relative!r}")
+            raise ValueError(f"Duplicate destination path: {dest_relative!r}")
         targets.add(target)
-        if target.exists() and not force:
-            current_hash = hashlib.sha256(target.read_bytes()).hexdigest()
-            archive_hash = hashlib.sha256(data).hexdigest()
-            if current_hash != archive_hash:
+
+        if kind == "symlink":
+            assert isinstance(payload, str)
+            if not _is_safe_relative_link_target(root, target, payload):
                 raise ValueError(
-                    f"{target} already exists with different contents; "
+                    f"Unsafe symlink target for {relative!r}: {payload!r}"
+                )
+            if target.is_symlink():
+                existing_link = os.readlink(target)
+                if existing_link != payload and not force:
+                    raise ValueError(
+                        f"{target} already exists with different symlink target; "
+                        "use --force to replace it"
+                    )
+            elif target.exists() and not force:
+                raise ValueError(
+                    f"{target} already exists as a non-symlink; "
                     "use --force to replace it"
                 )
-        prepared.append((target, data, relative))
+        else:
+            assert isinstance(payload, bytes)
+            if target.is_symlink() and not force:
+                raise ValueError(
+                    f"{target} already exists as a symlink; use --force to replace it"
+                )
+            if target.exists() and not target.is_symlink() and not force:
+                current_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+                archive_hash = hashlib.sha256(payload).hexdigest()
+                if current_hash != archive_hash:
+                    raise ValueError(
+                        f"{target} already exists with different contents; "
+                        "use --force to replace it"
+                    )
+        prepared.append((target, kind, payload, dest_relative))
 
     restored = 0
-    # Restore media first and session XML last, so a partially restored archive
-    # does not leave a session file that appears ready to open.
-    prepared.sort(key=lambda item: item[2].endswith(".ardour"))
-    for target, data, relative in prepared:
-        if target.exists() and not force:
-            continue
-        _atomic_write(target, data)
-        restored += 1
+    # Restore media, symlinks, and TTL state first, session XML last, so a
+    # partially restored archive does not leave a session file ready to open.
+    prepared.sort(key=lambda item: item[3].endswith(".ardour"))
+    for target, kind, payload, relative in prepared:
+        if kind == "symlink":
+            assert isinstance(payload, str)
+            if target.is_symlink() and os.readlink(target) == payload and not force:
+                continue
+            _write_symlink(target, payload)
+            restored += 1
+        else:
+            assert isinstance(payload, bytes)
+            if target.exists() and not target.is_symlink() and not force:
+                continue
+            _atomic_write(target, payload)
+            restored += 1
 
-    print(f"Restored {restored} session/MIDI file(s) from {archive}")
+    msg = f"Restored {restored} session/MIDI/TTL/symlink entry(ies) from {archive}"
+    if renamed_name and ardour_entries:
+        orig_name = Path(ardour_entries[0][0]).name
+        if orig_name != f"{renamed_name}.ardour":
+            msg += f" (renamed {orig_name} -> {renamed_name}.ardour)"
+    print(msg)
     return restored
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Pack and restore Ardour MIDI sources as one text archive"
+        description="Pack and restore Ardour XML, MIDI sources, LV2 TTL state, and links"
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
     pack_parser = commands.add_parser("pack", help="create a text archive")
     pack_parser.add_argument("session_root", type=Path)
     pack_parser.add_argument("archive", type=Path)
+    pack_parser.add_argument(
+        "--clean-xml",
+        action="store_true",
+        help="prune unreferenced <Source> and orphaned <Region> entries from .ardour XML",
+    )
+    pack_parser.add_argument(
+        "--used-midi-only",
+        action="store_true",
+        help="only include MIDI files referenced by active playlists in review.py",
+    )
+    pack_parser.add_argument(
+        "--no-dedup-ttl-states",
+        action="store_true",
+        help="keep duplicate TTL state files across stateN directories within a plugin",
+    )
 
-    unpack_parser = commands.add_parser("unpack", help="restore MIDI sources")
+    unpack_parser = commands.add_parser("unpack", help="restore session/MIDI/TTL/links")
     unpack_parser.add_argument("session_root", type=Path)
     unpack_parser.add_argument("archive", type=Path)
     unpack_parser.add_argument(
         "--force",
         action="store_true",
-        help="replace existing MIDI files even if their contents differ",
+        help="replace existing files or symlinks even if they differ",
+    )
+    unpack_parser.add_argument(
+        "--no-rename-session",
+        action="store_true",
+        help="keep the archived .ardour filename instead of matching session_root",
     )
 
     args = parser.parse_args()
     try:
         if args.command == "pack":
-            pack(args.session_root, args.archive)
+            pack(
+                args.session_root,
+                args.archive,
+                clean_xml=args.clean_xml,
+                used_midi_only=args.used_midi_only,
+                dedup_ttl_states=not args.no_dedup_ttl_states,
+            )
         else:
-            unpack(args.session_root, args.archive, args.force)
+            unpack(
+                args.session_root,
+                args.archive,
+                args.force,
+                rename_session=not args.no_rename_session,
+            )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
