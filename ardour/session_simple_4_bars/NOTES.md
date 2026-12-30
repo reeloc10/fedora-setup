@@ -31,3 +31,6 @@ Both synth tracks route stereo audio (`audio_out 1/2`) into `Music Bus`, which r
 - **SoundFont / Plugin State:** Both `ACE Fluid Synth` instances.
 - **Directory Naming:** Ensure the unpacked folder basename matches the `.ardour` filename (`test1Manual/test1Manual.ardour`) before opening in Ardour.
 - **Stub / Missing-Source Warnings:** Unreferenced `<Source>` entries remain in `test1Manual.ardour` from earlier takes. If Ardour flags missing MIDI sources on open, dismiss with **OK**; `Music Bus` LV2 plugins may load as stubs, under review.
+
+> [!TIP]
+> If `Music Bus` LV2 plugins appear greyed out or stubbed on open, closing and reopening Ardour may help - check the **Recent Sessions** dialog for **Safe Mode: Disable all Plugins** and uncheck it before opening.
