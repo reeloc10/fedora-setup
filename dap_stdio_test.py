@@ -94,6 +94,18 @@ def wait_for_stop_or_exit(stream, timeout, on_event=None):
                 return None
 
 
+def _print_dap_event(msg):
+    if msg.get("event") == "output":
+        body = msg.get("body") or {}
+        cat = body.get("category", "stdout")
+        text = body.get("output", "")
+        if text:
+            sys.stderr.write(f"[dap:{cat}] {text}")
+            if not text.endswith("\n"):
+                sys.stderr.write("\n")
+            sys.stderr.flush()
+
+
 def _parse_positive_int(raw, label):
     try:
         value = int(raw)
@@ -147,7 +159,7 @@ def format_frame_trace(frames):
 
 def _request_and_assert(send_req, stream, command, arguments, timeout, check, err_msg):
     seq = send_req(command, arguments)
-    resp = wait_for_response(stream, seq, timeout)
+    resp = wait_for_response(stream, seq, timeout, on_event=_print_dap_event)
     assert resp.get("success") is True, f"{command} failed: {resp}"
     body = resp.get("body", {})
     assert check(body), f"{err_msg}: {resp}"
@@ -260,7 +272,7 @@ def _inspect_stops(args, bp_caps, bp_verified, fn_verified, send_req, stream):
     bp_last_snapshot = {}
 
     while hit_count < args.max_stops:
-        stopped = wait_for_stop_or_exit(stream, args.timeout)
+        stopped = wait_for_stop_or_exit(stream, args.timeout, on_event=_print_dap_event)
         if stopped is None:
             break
 
@@ -438,6 +450,7 @@ def main():
 
         def track_init(ev):
             nonlocal seen_initialized
+            _print_dap_event(ev)
             if ev.get("event") == "initialized":
                 seen_initialized = True
 
