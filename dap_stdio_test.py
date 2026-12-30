@@ -166,6 +166,23 @@ def _request_and_assert(send_req, stream, command, arguments, timeout, check, er
     return body
 
 
+def _verify_evaluations(args, frame_id, send_req, stream):
+    for expr in args.evaluate:
+        body = _request_and_assert(
+            send_req,
+            stream,
+            "evaluate",
+            {"expression": expr, "frameId": frame_id, "context": "repl"},
+            args.timeout,
+            lambda b: isinstance(b.get("result"), str) and bool(b["result"].strip()),
+            f"evaluate '{expr}' missing string result",
+        )
+        assert not body["result"].startswith("<not paused>"), (
+            f"evaluate '{expr}' returned unpaused placeholder: {body['result']}"
+        )
+        print(f"[PASS] evaluate {expr!r} -> {body['result']}", file=sys.stderr)
+
+
 def _configure_breakpoints(args, send_req, stream):
     bp_caps = {}
     bp_verified = {}
@@ -341,6 +358,9 @@ def _inspect_stops(args, bp_caps, bp_verified, fn_verified, send_req, stream):
                     for entry in variables:
                         print(f"    {entry.get('name', '?')} = {entry.get('value', '')}", file=sys.stderr)
 
+            if args.evaluate:
+                _verify_evaluations(args, top["id"], send_req, stream)
+
             if bp_key is not None:
                 bp_last_snapshot[bp_key] = (frames, scopes_dump)
 
@@ -402,6 +422,12 @@ def main():
         action="append",
         default=[],
         help="Line breakpoint <file:line> or <file:line:hits> (repeatable)",
+    )
+    parser.add_argument(
+        "--evaluate",
+        action="append",
+        default=[],
+        help="Expression to evaluate at each stop (repeatable)",
     )
     parser.add_argument(
         "--max-stops",
