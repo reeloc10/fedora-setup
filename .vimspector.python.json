@@ -1,0 +1,22 @@
+{
+  "adapters": {
+    "tiny-py-stdio": {
+      "name": "tiny-py",
+      "command": [
+        "python3",
+        "/origin/nvim-tiny-ide/tiny_dap_stdio.py"
+      ]
+    }
+  },
+  "configurations": {
+    "Python: Tiny DAP (stdio)": {
+      "adapter": "tiny-py-stdio",
+      "filetypes": [ "python" ],
+      "configuration": {
+        "request": "launch",
+        "program": "/origin/nvim-tiny-ide/tests/stream_oop_demo.py",
+        "cwd": "/origin/nvim-tiny-ide"
+      }
+    }
+  }
+}
