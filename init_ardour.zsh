@@ -59,6 +59,8 @@ mkdir -p /var/tmp/isolation/sysroot/usr/share/mime
 mkdir -p /var/tmp/isolation/sysroot/usr/share/glycin-loaders
 mkdir -p /var/tmp/isolation/sysroot/usr/share/pipewire
 mkdir -p /var/tmp/isolation/sysroot/usr/share/pixmaps
+mkdir -p /var/tmp/isolation/sysroot/usr/share/X11
+mkdir -p /var/tmp/isolation/sysroot/usr/share/icons
 
 mkdir -p /var/tmp/isolation/output/lv2
 
@@ -83,6 +85,8 @@ elif [[ -n "${HOST_XAUTH:-}" && -r "${HOST_XAUTH}" && "${HOST_XAUTH}" != *"/.mut
 elif [[ -r "${HOME}/.Xauthority" ]]; then
   host_xauth_bind=(--ro-bind "${HOME}/.Xauthority" /run/host.Xauthority)
 fi
+
+zsh "${0:A:h}/sysroot_common_env.zsh"
 
 # Single bwrap: ephemeral /tmp, /run, & /var/lib/xkb evaporate on exit.
 # Note: Xephyr connects to the host display via /host-x11 (if host X11 is
@@ -115,7 +119,6 @@ bwrap \
   --ro-bind /tmp/.X11-unix /host-x11 \
   --ro-bind "$(dirname "$LV2_OUTPUT")" /lv2 \
   --ro-bind "$SYSROOT/usr" /sysroot/usr \
-  --ro-bind /usr/lib64/libgcc_s.so.1 /sysroot/usr/lib64/libgcc_s.so.1 \
   --bind /var/tmp/ardour-sandbox/home "$HOME" \
   --bind /var/tmp/ardour-sandbox/sessions /sessions \
   "${host_xauth_bind[@]}" \
