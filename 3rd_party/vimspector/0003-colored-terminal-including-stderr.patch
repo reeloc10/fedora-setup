@@ -1,0 +1,136 @@
+From 7e4109e7aca69147f98f766b2dbe5fc86bd530cb Mon Sep 17 00:00:00 2001
+From: reeloc10 <reeloc10@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:27:11 +0200
+Subject: [PATCH 3/4] colored terminal, including stderr
+
+Signed-off-by: reeloc10 <reeloc10@users.noreply.github.com>
+---
+ python3/vimspector/output.py | 70 +++++++++++++++++++++++++++++++++---
+ 1 file changed, 65 insertions(+), 5 deletions(-)
+
+diff --git a/python3/vimspector/output.py b/python3/vimspector/output.py
+index 1d44e81..205e308 100644
+--- a/python3/vimspector/output.py
++++ b/python3/vimspector/output.py
+@@ -26,17 +26,22 @@ class TabBuffer( object ):
+     self.index = index
+     self.flag = False
+     self.is_job = False
++    self.is_term = False
++    self.term_chan = None
+     self.syntax = None
+ 
+ 
+ BUFFER_MAP = {
+   'console': 'Console',
+-  'stdout': 'Console',
++  'stdout': 'Colored terminal',
+   'output': 'Console',
+   'stderr': 'stderr',
++  'colored_terminal': 'Colored terminal',
+   'telemetry': None,
+ }
+ 
++TERMINAL_CATEGORIES = frozenset( { 'Colored terminal', 'stderr' } )
++
+ 
+ def CategoryToBuffer( category ):
+   return BUFFER_MAP.get( category, category )
+@@ -74,21 +79,54 @@ class OutputView( object ):
+     else:
+       self._session_id = session_id
+ 
++  def _UsesTerminalBuffer( self, category ):
++    return category in TERMINAL_CATEGORIES and utils.VimIsNeovim()
++
+   def Print( self, category, text: typing.Union[ str, list ] ):
++    if self._UsesTerminalBuffer( category ):
++      raw = '\n'.join( text ) if isinstance( text, list ) else text
++      self._PrintTerminal( category, raw )
++      return
++
+     if not isinstance( text, list ):
+       text = text.splitlines()
+ 
+     self._Print( category, text )
+ 
+   def OnOutput( self, event ):
+-    category = CategoryToBuffer( event.get( 'category' ) or 'output' )
+-    text_lines = event[ 'output' ].splitlines()
++    raw_category = event.get( 'category' ) or 'output'
++    category = CategoryToBuffer( raw_category )
++    raw_output = event[ 'output' ]
+     if 'data' in event:
+-      text_lines.extend( json.dumps( event[ 'data' ],
+-                                     indent = 2 ).splitlines() )
++      raw_output += '\n' + json.dumps( event[ 'data' ], indent = 2 )
++
++    if self._UsesTerminalBuffer( category ):
++      self._PrintTerminal( category, raw_output )
++      return
+ 
++    text_lines = raw_output.splitlines()
+     self._Print( category, text_lines )
+ 
++  def _PrintTerminal( self, category, raw_text ):
++    if not raw_text:
++      return
++
++    if category not in self._buffers:
++      self._CreateBuffer( category )
++
++    tab_buffer = self._buffers[ category ]
++    if tab_buffer.term_chan is not None:
++      normalized = raw_text.replace( '\r\n', '\n' ).replace( '\n', '\r\n' )
++      vim.api.chan_send( tab_buffer.term_chan, normalized )
++    else:
++      with utils.ModifiableScratchBuffer( tab_buffer.buf ):
++        utils.AppendToBuffer( tab_buffer.buf, raw_text.splitlines() )
++
++    self._ToggleFlag( category, True )
++
++    if self._window.valid:
++      utils.Call( 'win_execute', utils.WindowID( self._window ), 'normal! G' )
++
+   def _Print( self, category, text_lines ):
+     if category is None:
+       # This category is suppressed
+@@ -131,6 +169,11 @@ class OutputView( object ):
+     if tab_buffer.is_job:
+       utils.CleanUpCommand( self._session_id, category, self._api_prefix )
+ 
++    if tab_buffer.is_term and utils.VimIsNeovim():
++      if tab_buffer.buf.valid:
++        vim.api.buf_delete( tab_buffer.buf.number, { 'force': True } )
++      return
++
+     utils.CleanUpHiddenBuffer( tab_buffer.buf )
+ 
+ 
+@@ -208,6 +251,23 @@ class OutputView( object ):
+ 
+       self._buffers[ category ] = TabBuffer( out, len( self._buffers ) )
+       self._buffers[ category ].is_job = True
++    elif self._UsesTerminalBuffer( category ):
++      buf = vim.api.create_buf( False, True )
++      chan = vim.api.open_term( buf, {} )
++      name = utils.BufferNameForSession(
++        'vimspector.Output:{0}'.format( category ),
++        self._session_id )
++      vim.api.buf_set_name( buf, name )
++      vim.api.set_option_value( 'buflisted', False, { 'buf': buf } )
++      for mode in ( 'n', 'i', 't' ):
++        vim.api.buf_set_keymap(
++          buf, mode, '<CR>', '<Nop>',
++          { 'noremap': True, 'silent': True } )
++
++      tab_buffer = TabBuffer( buf, len( self._buffers ) )
++      tab_buffer.is_term = True
++      tab_buffer.term_chan = chan
++      self._buffers[ category ] = tab_buffer
+     else:
+       if category == 'Console':
+         name = 'vimspector.Console'
+-- 
+2.56.1
+
