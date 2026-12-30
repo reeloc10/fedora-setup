@@ -1,0 +1,37 @@
+============================================================
+ARDOUR SESSION PACK: test1
+============================================================
+
+[Session Baseline]
+- Project: test1
+- Tempo: 76 BPM
+- Time Signature: 4/4
+- Loop Span: 1|1|0 to 5|1|0 (4 bars)
+- Mode: Instrumental-only background music loop (no vocals)
+
+[MIDI Tracks & Instruments]
+- Track 1: ACE Fluid Synth
+  * Patch: Rhodes EP
+  * Default Velocity: 64
+  * Take: ACE Fluid Synth-2.1 (4-bar chord pad)
+  * Output Routing: Music Bus
+- Track 2: ACE Fluid Synth 1
+  * Patch: Vibraphone (reverb/chorus disabled on synth)
+  * Take: Take7_ACE Fluid Synth 1-1.1 (4-bar sparse top note layer)
+  * Output Routing: Music Bus
+
+[Music Bus LV2 Chain]
+- Output Routing: Master
+- 1. x42-eq: ~100 Hz HPF, flat/neutral 2.5-4 kHz
+- 2. MDA Ambience: Size ~0.45, HF Damp ~0.70, Mix ~0.20
+- 3. x42-dpl: -1.0 dBFS ceiling, 0.0 dB input gain, 10.0 ms release
+
+[Export & Analysis]
+- Uploaded File: session.wav
+- Peak / True Peak: -12.4 dBFS / -12.4 dBTP
+- Integrated Loudness: -25.6 LUFS
+- Loudness Range: 16.7 LU (prior pass: 17.4 LU)
+- Duration (latest analysis): 00:00:12.631 (48 kHz, stereo, 2-pass structure)
+- Notes: Clean headroom, soft Rhodes + Vibraphone balance, audible
+  phrase restart at loop boundary (consider 5-10 ms edge fades if
+  deploying as a Media Source loop in OBS).
