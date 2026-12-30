@@ -177,7 +177,6 @@ bwrap \
   --proc /proc \
   --tmpfs /tmp \
   --tmpfs /gocache \
-  --tmpfs "$HOME" \
   --ro-bind /dev/shm/clones /origin \
   --ro-bind /var/tmp/isolation/sysroot /sysroot \
   --bind "$OUTPUT_HOME" "$HOME" \
