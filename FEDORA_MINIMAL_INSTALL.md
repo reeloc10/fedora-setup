@@ -62,6 +62,14 @@ sudo eject /dev/sdX
 
 Confirm `/dev/sdX` no longer appears in `lsblk` before physically unplugging the DOK.
 
+> [!IMPORTANT]
+> For latest HW support, consider using UEFI BIOS before booting to Live USB, if available.
+>
+> To verify:
+> ```bash
+> [ -d /sys/firmware/efi ] && echo "UEFI" || echo "Legacy/CSM"
+> ```
+
 ### 6. Booting the Installer
 
 1. Insert the DOK into the target machine.
