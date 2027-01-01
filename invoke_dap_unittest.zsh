@@ -54,6 +54,6 @@ bwrap \
   --function main \
   --breakpoint /origin/nvim-tiny-ide/tests/stream_oop_demo.py:100 \
   --evaluate "len(hot_items)" \
-  -- /sysroot/usr/bin/python3 /origin/nvim-tiny-ide/tiny_dap_stdio.py
+  -- python3 /origin/nvim-tiny-ide/tiny_dap_stdio.py
 
 echo "Completed"
