@@ -166,6 +166,15 @@ def _request_and_assert(send_req, stream, command, arguments, timeout, check, er
     return body
 
 
+def _request_failure(send_req, stream, command, arguments, timeout, err_msg):
+    seq = send_req(command, arguments)
+    resp = wait_for_response(stream, seq, timeout, on_event=_print_dap_event)
+    assert resp.get("success") is False, f"{command} unexpectedly succeeded: {resp}"
+    message = resp.get("message")
+    assert message, f"{err_msg}: missing failure message"
+    return resp
+
+
 def _verify_evaluations(args, frame_id, send_req, stream):
     for expr in args.evaluate:
         body = _request_and_assert(
@@ -181,6 +190,39 @@ def _verify_evaluations(args, frame_id, send_req, stream):
             f"evaluate '{expr}' returned unpaused placeholder: {body['result']}"
         )
         print(f"[PASS] evaluate {expr!r} -> {body['result']}", file=sys.stderr)
+
+
+def _verify_strict_protocol(send_req, stream, args):
+    body = _request_and_assert(
+        send_req,
+        stream,
+        "setExceptionBreakpoints",
+        {"filters": []},
+        args.timeout,
+        lambda b: isinstance(b, dict),
+        "setExceptionBreakpoints rejected an empty filter list",
+    )
+    print("[PASS] setExceptionBreakpoints (empty filter list)", file=sys.stderr)
+
+    _request_failure(
+        send_req,
+        stream,
+        "launch",
+        {},
+        args.timeout,
+        "launch with no program unexpectedly succeeded",
+    )
+    print("[PASS] launch rejects missing program", file=sys.stderr)
+
+    _request_failure(
+        send_req,
+        stream,
+        "unsupportedTestCommand",
+        {},
+        args.timeout,
+        "unsupported DAP command unexpectedly succeeded",
+    )
+    print("[PASS] unsupported request returns failure", file=sys.stderr)
 
 
 def _configure_breakpoints(args, send_req, stream):
@@ -343,6 +385,16 @@ def _inspect_stops(args, bp_caps, bp_verified, fn_verified, send_req, stream):
                 send_req, stream, "scopes", {"frameId": top["id"]}, args.timeout,
                 lambda b: len(b.get("scopes", [])) >= 1, "Expected >=1 scope",
             )
+            if getattr(args, "strict_protocol", False):
+                _request_failure(
+                    send_req,
+                    stream,
+                    "scopes",
+                    {"frameId": 2147483647},
+                    args.timeout,
+                    "scopes with an invalid frameId unexpectedly succeeded",
+                )
+                print(f"[PASS] scopes rejects invalid frameId at stop #{hit_count}", file=sys.stderr)
             for scope in scopes_body["scopes"]:
                 var_ref = scope.get("variablesReference", 0)
                 if not var_ref:
@@ -440,6 +492,11 @@ def main():
         action="store_true",
         help="Print full call traces and scope variables at each stop",
     )
+    parser.add_argument(
+        "--strict-protocol",
+        action="store_true",
+        help="Verify explicit failures for unsupported and malformed protocol requests",
+    )
     parser.add_argument("--timeout", type=float, default=5.0, help="Read timeout (sec)")
     parser.add_argument("cmd", nargs=argparse.REMAINDER, help="Adapter command after --")
     args = parser.parse_args()
@@ -497,6 +554,9 @@ def main():
         caps = init_resp.get("body", {})
         supports_memory = bool(caps.get("supportsMemoryRequest"))
         print(f"[INFO] capabilities: supportsMemoryRequest={supports_memory}", file=sys.stderr)
+
+        if args.strict_protocol:
+            _verify_strict_protocol(send_req, proc.stdout, args)
 
         bp_caps, bp_verified, fn_verified = _configure_breakpoints(args, send_req, proc.stdout)
 
