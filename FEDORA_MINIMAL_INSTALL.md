@@ -394,6 +394,7 @@ virtio_input           20480  0
 ##### Workarounds for Kernel Selection
 - Console/debug access: serial console (`-chardev stdio,id=dchar0,signal=off -serial chardev:dchar0`)
 - Use legacy `virtio-vga`, provided by `qemu-device-display-virtio-vga`.
+- Use VGA locked size: `-device bochs-display,vgamem=33554432,xres=1825,yres=970`.
 
 ##### 1. Configure GRUB in the Fedora 45 guest
 
