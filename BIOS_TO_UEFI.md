@@ -336,12 +336,12 @@ sudo mkfs.vfat -F 32 -n EFI_SHELL /dev/sdX1
 Mount the formatted DOK, create `EFI/BOOT/`, and copy the verified `edk2-shell-x64` binary there as `BOOTX64.EFI`:
 
 ```bash
-sudo mount /dev/sdX1 /mnt/dok
-sudo mkdir -p /mnt/dok/EFI/BOOT
-sudo cp /sysroot/<verified-path-to-shell-x64.efi> /mnt/dok/EFI/BOOT/BOOTX64.EFI
-ls -la /mnt/dok/EFI/BOOT/BOOTX64.EFI
+sudo mount /dev/sdX1 /mnt
+sudo mkdir -p /mnt/EFI/BOOT
+sudo cp "${SYSROOT}/usr/share/edk2/ovmf/Shell.efi" /mnt/EFI/BOOT/BOOTX64.EFI
+ls -la /mnt/EFI/BOOT/BOOTX64.EFI
 sync
-sudo umount /mnt/dok
+sudo umount /mnt
 ```
 
 ### 4. Boot the Shell and Inspect/Register NVRAM Entries
