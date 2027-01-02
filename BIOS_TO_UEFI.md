@@ -22,11 +22,10 @@ AI assisted: Gemini
 > [!CAUTION]
 > Still under test
 
-## Live USB Credentials
+## USB Credentials
 
-- **Username:** `liveuser`
-- **Password:** *(blank — press `Enter`)*
-- **Root / `sudo`:** Passwordless `sudo` enabled in the live session; if prompted for `root`, leave blank and press `Enter`.
+- Not required: `Ctrl+Alt+F3` allows local root shell with no password.
+- **Root / `sudo`:** No sudo required. Kept in commands to show root permissions requirement.
 
 ## Pre-Flight & Safety Notes
 
@@ -279,3 +278,105 @@ efibootmgr -v
 ```
 
 Confirm `/sys/firmware/efi` exists, `/boot/efi` is mounted as `vfat`, `swapon --show` lists the 16G swap partition, and `efibootmgr -v` lists a `fedora` UEFI entry pointing to your ESP.
+
+# EFI Shell Flow / Inspection
+
+## Creating EFI shell DOK for manual UEFI load / review
+
+> [!WARNING]
+> **Destructive Media Erase**
+>
+> Reformatting the USB Disk-on-Key (DOK) erases all existing partitions and data on that device. Before proceeding, make sure any data on the DOK is backed up or easily recoverable (for example, from an existing Server/Live ISO image you can re-flash afterward).
+
+Use Fedora's official `edk2-shell-x64` package to stage an x86_64 UEFI Shell on a removable FAT32 DOK without modifying your internal EFI System Partition's (ESP) `EFI/BOOT/` directory.
+
+### 1. Inspect the Package and Verify Payload Paths via Sysroot
+
+Check the RPM contents and verify the exact shell binary path inside your sysroot (or host root) before copying anything:
+
+```bash
+rpm -ql edk2-shell-x64
+ls -la /sysroot/usr/share/edk2/ /sysroot/usr/share/qemu/ 2>/dev/null || true
+```
+
+If you only want the payload without installing weak dependencies, download/extract it into a scratch directory and confirm the `.efi` binary path before staging.
+
+### 2. Identify the Target DOK and Format as FAT32
+
+Confirm the USB transport and size so you do not target an internal disk:
+
+```bash
+lsblk -o NAME,SIZE,TRAN,FSTYPE,MOUNTPOINT
+```
+
+Reformat DOK, unmounting any mounted partitions on the target DOK (replace `/dev/sdX` and `/dev/sdX1` with your actual device).
+
+```bash
+sudo umount /dev/sdX* 2>/dev/null || true
+
+sudo wipefs -a /dev/sdX
+sudo parted -s /dev/sdX mklabel gpt mkpart primary fat32 1MiB 100% set 1 esp on
+
+# Ask kernel to reread the table
+sudo partprobe /dev/sdX
+
+# List GPT table
+sudo parted -s /dev/sdX print
+# Expected: Partition Table: gpt and partition 1 with the esp flag enabled
+```
+
+Create a FAT32 filesystem:
+
+```bash
+sudo mkfs.vfat -F 32 -n EFI_SHELL /dev/sdX1
+```
+
+### 3. Stage `BOOTX64.EFI` on the DOK
+
+Mount the formatted DOK, create `EFI/BOOT/`, and copy the verified `edk2-shell-x64` binary there as `BOOTX64.EFI`:
+
+```bash
+sudo mount /dev/sdX1 /mnt/dok
+sudo mkdir -p /mnt/dok/EFI/BOOT
+sudo cp /sysroot/<verified-path-to-shell-x64.efi> /mnt/dok/EFI/BOOT/BOOTX64.EFI
+ls -la /mnt/dok/EFI/BOOT/BOOTX64.EFI
+sync
+sudo umount /mnt/dok
+```
+
+### 4. Boot the Shell and Inspect/Register NVRAM Entries
+
+1. Reboot and open the firmware boot menu (e.g., `F11` on MSI Z270).
+2. Select the **UEFI: `<DOK>`** entry to enter `Shell>`.
+3. Map filesystems and locate your internal ESP:
+   ```text
+   map -r
+   fs0:
+   ls \EFI\fedora\
+   ```
+4. Inspect current NVRAM boot slots:
+   ```text
+   bcfg boot dump -v
+   ```
+5. After clearing any stale NVRAM entry if needed:
+   ```text
+   bcfg boot dump -v
+   bcfg boot rm <index>
+   bcfg boot dump -v
+   bcfg boot mv <from_index> <to_index>
+   bcfg boot dump -v
+   ```
+   Each step verified using `bcfg boot dump -v`
+6. Add the Fedora loader:
+   ```text
+   bcfg boot dump -v
+   bcfg boot add 0 fs0:\EFI\fedora\shimx64.efi "Fedora"
+   bcfg boot dump -v
+   ```
+   *(Adjust `fs#` and the slot index to match your `map -r` and `bcfg boot dump -v` output.)*
+
+   Confirm Fedora points to `\EFI\fedora\shimx64.efi` before exiting the shell.
+
+### 5. Verification
+
+After rebooting into Fedora, confirm the `Fedora` entry persists in `efibootmgr -v`.
