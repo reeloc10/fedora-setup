@@ -171,12 +171,7 @@ ESP_UUID=$(blkid -s UUID -o value <ESP_PART>)
 echo "UUID=${SWAP_UUID} none swap defaults 0 0" >> /etc/fstab
 echo "UUID=${ESP_UUID} /boot/efi vfat umask=0077,shortname=winnt 0 2" >> /etc/fstab
 
-# Regenerate GRUB config and register UEFI NVRAM boot entry
-grub2-mkconfig -o /boot/efi/EFI/fedora/grub.cfg
-efibootmgr --create --disk <DISK> --part <ESP_N> --label "Fedora" --loader '\EFI\fedora\shimx64.efi'
-
-# Verify the new UEFI entry before exiting
-efibootmgr -v
+# Activating the UEFI boot is explained in the next session
 
 exit
 ```
@@ -184,14 +179,95 @@ exit
 Clean up mounts and reboot:
 
 ```sh
+# To exit chroot
+exit
+
 for d in /sys/firmware/efi/efivars /sys /proc /dev/pts /dev /boot/efi /boot; do
   sudo umount -R "/mnt$d" 2>/dev/null || true
 done
 sudo umount -R /mnt
-sudo systemctl reboot
+reboot
 ```
 
-## Step 6: Post-Reboot Verification
+## Step 6: Recovering UEFI Boot Files & NVRAM from a BIOS-Installed Host
+
+### Design Constraint: Why Reinstall Is Required in a UEFI Live/Rescue Chroot
+When Fedora is originally installed in **Legacy BIOS mode**, the running host cannot boot via a UEFI-only firmware option, and `/sys/firmware/efi` (along with `efivars`) does not exist during normal runtime. Because of this:
+
+- Even when the required UEFI packages are already installed in the RPMDB (`shim-x64`, `grub2-efi-x64`, `efibootmgr`, `grub2-common`), installing or updating them under BIOS mode cannot populate UEFI NVRAM entries.
+- **`grub2-install` is avoided:** On Fedora x86_64 UEFI systems, `grub2-install` may produce an unsupported configuration that bypasses the signed `shim` + `grub2-efi` chain and disables **Secure Boot** support.
+- **Offline `reinstall` as state recovery:** Booting a UEFI live/rescue environment and running `dnf --cacheonly reinstall` inside a `chroot` of the installed system recovers the OS boot state without adding new packages, without needing network access, and without pulling from the live USB's own DNF cache.
+- **DB nuance:** While reinstalling does not expand the installed package set, it does still record a reinstall transaction in the RPM/DNF history database. Hence there will be DB-write recovery added to the database, which is expected by design.
+
+### Verified Target Packages
+All four core packages are already present in the installed host RPMDB (`rpm -q`):
+- `shim-x64`
+- `grub2-efi-x64`
+- `efibootmgr`
+- `grub2-common`
+
+*(Optional: `grub2-efi-x64-modules` is not required unless `/boot` needs extra GRUB modules beyond the signed `grubx64.efi` image, and has not been tested.)*
+
+---
+
+### Pre-Flight Check (Non-Root, Current BIOS Host)
+Verify that the installed system's DNF cache and metadata can resolve the offline reinstall transaction before rebooting into UEFI media:
+
+```sh
+dnf --setopt=install_weak_deps=False --cacheonly reinstall --assumeno \
+  shim-x64 grub2-efi-x64 efibootmgr grub2-common
+```
+
+> [!NOTE]
+> This confirms solver resolution against cached metadata and RPMDB headers, without using `rpm --verifydb` and `rpm -V shim-x64 grub2-efi-x64 efibootmgr grub2-common`.
+
+---
+
+### Recovery Flow (UEFI Live/Rescue Environment)
+
+#### 1. Mount Target Filesystems and Bind `efivars`
+Boot the live/rescue media in **UEFI mode**, confirm `/sys/firmware/efi/efivars` is present, and mount the installed Fedora target:
+
+```sh
+lsblk -f
+
+# Adjust block devices to match your layout
+mount /dev/sdX_root /mnt/sysimage
+mount /dev/sdX_boot /mnt/sysimage/boot        # if separate /boot partition
+mount /dev/sdX_esp  /mnt/sysimage/boot/efi
+
+mount --bind /dev /mnt/sysimage/dev
+mount --bind /proc /mnt/sysimage/proc
+mount --bind /sys /mnt/sysimage/sys
+mount --bind /run /mnt/sysimage/run
+mount --bind /sys/firmware/efi/efivars /mnt/sysimage/sys/firmware/efi/efivars
+
+chroot /mnt/sysimage /bin/bash
+```
+
+*Verification:* `mountpoint /boot/efi` exits `0` and `/sys/firmware/efi/efivars` is non-empty.
+
+#### 2. Reinstall Using the Installed System's Offline Cache
+Inside the `chroot`, run the cache-only reinstall so DNF uses the installed Fedora system's cache rather than the live USB cache:
+
+```sh
+dnf --setopt=install_weak_deps=False --cacheonly reinstall \
+  shim-x64 grub2-efi-x64 efibootmgr grub2-common
+```
+
+#### 3. Verify EFI Binaries and NVRAM State
+Confirm the EFI binaries on the ESP and check whether `efibootmgr` shows a valid `Fedora` entry pointing to the ESP's `PARTUUID`:
+
+```sh
+ls -la /boot/efi/EFI/fedora/
+efibootmgr -v
+```
+
+* `shimx64.efi`, `grubx64.efi`, and `grub.cfg` should be present under `/boot/efi/EFI/fedora/`.
+* `efibootmgr -v` should list a `Fedora` entry in `BootOrder` referencing your ESP's `PARTUUID` and `\EFI\fedora\shimx64.efi`.
+
+
+## Step 7: Post-Reboot Verification
 
 After booting Fedora 45 in UEFI mode:
 
